@@ -1,0 +1,62 @@
+{
+ "model": "manga-ocr-charspot-base",
+ "model_type": "v2",
+ "version": "1.0.0",
+ "params": 44153422,
+ "n_cls": 6818,
+ "n_out": 6831,
+ "rej_id": 6830,
+ "vocab": "vocab.json",
+ "onnx": "model.onnx",
+ "onnx_variants": {
+  "fp32": "model.onnx",
+  "fast": "model_fast.onnx",
+  "q8": "model_q8.onnx",
+  "q8_fast": "model_q8_fast.onnx"
+ },
+ "weights": "model.safetensors",
+ "arch": {
+  "c": [
+   160,
+   320,
+   640
+  ],
+  "n": [
+   2,
+   3,
+   7
+  ],
+  "glus": [
+   false,
+   false,
+   true
+  ],
+  "d_att": 512,
+  "att_layers": 3,
+  "att_heads": 8,
+  "att_ffn": 1280,
+  "neck_c": 192,
+  "p4_emb": 128,
+  "p8_emb": 64,
+  "emb_dim": 320,
+  "d": 384,
+  "layers": 6,
+  "theads": 6,
+  "tffn": 1024,
+  "n_out": 6831
+ },
+ "input": {
+  "cell": 16,
+  "budget_cells": 256,
+  "resize": "PIL bicubic, aspect kept",
+  "pad": "median border colour",
+  "pixel_range": "raw 0-255 RGB"
+ },
+ "decode": {
+  "heat_threshold": 0.15,
+  "nms_iou": 0.2,
+  "nms_centre_inside": 0.5,
+  "ruby_threshold": 0.5,
+  "stride": 4
+ }
+}

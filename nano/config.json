@@ -1,6 +1,6 @@
 {
  "model": "manga-ocr-charspot-nano",
- "version": "1.1.1",
+ "version": "1.2.0",
  "params": 1703263,
  "n_cls": 6818,
  "vocab": "vocab.json",
@@ -20,5 +20,11 @@
   "stride": 8
  },
  "weights": "model.safetensors",
- "n_out": 6830
+ "n_out": 6830,
+ "model_type": "v1_nano",
+ "onnx_variants": {
+  "fp32": "model.onnx",
+  "gpu": "model_gpu.onnx",
+  "q8": "model_q8.onnx"
+ }
 }

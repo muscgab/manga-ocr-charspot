@@ -1,5 +1,12 @@
 __pycache__/
+*.py[cod]
 *.egg-info/
+dist/
+build/
 .DS_Store
-model.safetensors
 *.onnx
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.npz

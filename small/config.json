@@ -1,6 +1,6 @@
 {
  "model": "manga-ocr-charspot-small",
- "version": "1.0.0",
+ "version": "1.1.0",
  "params": 10960137,
  "n_cls": 6818,
  "n_out": 6830,
@@ -38,5 +38,12 @@
   "nms_centre_inside": 0.5,
   "ruby_threshold": 0.5,
   "stride": 8
+ },
+ "model_type": "v1_small",
+ "onnx_variants": {
+  "fp32": "model.onnx",
+  "fast": "model_fast.onnx",
+  "q8": "model_q8.onnx",
+  "q8_fast": "model_q8_fast.onnx"
  }
 }

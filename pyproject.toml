@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manga-ocr-charspot"
+version = "2.0.0"
+description = "Unified Japanese manga text-box OCR package (charspot-base 44M / small 11M / nano 1.7M) with on-demand single-file weight downloads"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Code: Apache-2.0; model weights: CC BY-NC-SA 4.0"}
+dependencies = ["numpy", "Pillow"]
+
+[project.optional-dependencies]
+cpu = ["onnxruntime>=1.18"]
+cuda = ["torch>=2.1", "safetensors"]
+triton = ["torch>=2.1", "safetensors", "triton>=3.0"]
+all = ["onnxruntime>=1.18", "torch>=2.1", "safetensors"]
+
+[project.scripts]
+manga-ocr-charspot = "manga_ocr_charspot.cli:main"
+
+[tool.setuptools]
+packages = [
+    "manga_ocr_charspot",
+    "manga_ocr_charspot.models",
+    "manga_ocr_charspot.backends",
+]
+
+[tool.setuptools.package-data]
+manga_ocr_charspot = ["manifest.json"]
