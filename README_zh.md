@@ -103,4 +103,4 @@ hf download muscgab/manga-ocr-charspot --include "small/model.onnx" "small/confi
 
 ## 许可
 
-代码：Apache-2.0（[LICENSE](LICENSE)）。权重：CC BY-NC-SA 4.0（[LICENSE_MODEL](LICENSE_MODEL)；训练用到 AnimeText-OCR）。数据来源与署名：[base/NOTICE.md](base/NOTICE.md)、[small/NOTICE.md](small/NOTICE.md)、[nano/NOTICE.md](nano/NOTICE.md)。
+代码与模型权重：Apache-2.0（[LICENSE](LICENSE)）。数据来源与署名：[base/NOTICE.md](base/NOTICE.md)、[small/NOTICE.md](small/NOTICE.md)、[nano/NOTICE.md](nano/NOTICE.md)。

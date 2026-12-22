@@ -148,4 +148,4 @@ ocr.warmup()                            # CUDA 后端：一次性捕获 CUDA gra
 
 ## 许可
 
-代码：Apache-2.0。权重：CC BY-NC-SA 4.0（训练用到 AnimeText-OCR）。数据来源与署名见 [NOTICE.md](NOTICE.md)。
+代码与模型权重：Apache-2.0（[LICENSE](LICENSE)）。数据来源与署名见 [NOTICE.md](NOTICE.md)。

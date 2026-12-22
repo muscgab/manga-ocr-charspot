@@ -1,5 +1,5 @@
 ---
-license: cc-by-nc-sa-4.0
+license: apache-2.0
 language:
 - ja
 pipeline_tag: image-to-text
@@ -123,4 +123,4 @@ The previous standalone repositories ([muscgab/manga-ocr-charspot-small](https:/
 
 ## License
 
-Code: Apache-2.0 ([LICENSE](LICENSE)). Weights: CC BY-NC-SA 4.0 ([LICENSE_MODEL](LICENSE_MODEL); trained on AnimeText-OCR). Data sources and attribution: [base/NOTICE.md](base/NOTICE.md), [small/NOTICE.md](small/NOTICE.md), [nano/NOTICE.md](nano/NOTICE.md).
+Code and model weights: Apache-2.0 ([LICENSE](LICENSE)). Data sources and attribution: [base/NOTICE.md](base/NOTICE.md), [small/NOTICE.md](small/NOTICE.md), [nano/NOTICE.md](nano/NOTICE.md).

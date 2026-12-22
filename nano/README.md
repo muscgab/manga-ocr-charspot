@@ -148,4 +148,4 @@ Top to bottom: one convolutional pass gives four stride-8 maps; heatmap cells ab
 
 ## License
 
-Code: Apache-2.0. Weights: CC BY-NC-SA 4.0 (trained on AnimeText-OCR). Data sources and attribution: [NOTICE.md](NOTICE.md).
+Code and model weights: Apache-2.0 ([LICENSE](LICENSE)). Data sources and attribution: [NOTICE.md](NOTICE.md).

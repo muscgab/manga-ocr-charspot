@@ -160,4 +160,4 @@ Trained from random initialisation, 40,623 steps at batch 1,024 (7 epochs + a 1,
 
 ## License
 
-Code: Apache-2.0. Weights: CC BY-NC-SA 4.0 (trained on AnimeText-OCR). Data sources and attribution: [NOTICE.md](NOTICE.md).
+Code and model weights: Apache-2.0 ([LICENSE](LICENSE)). Data sources and attribution: [NOTICE.md](NOTICE.md).
