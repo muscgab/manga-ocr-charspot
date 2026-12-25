@@ -131,7 +131,7 @@ Pipeline overview (shown for `nano` at stride 8; vector version in [nano/samples
 
 ## Compatibility
 
-In the `small` and `nano` Hugging Face repositories, the original `model.onnx`, `model.safetensors`, `config.json`, and standalone Python packages are unchanged; `model_fp32.onnx` and the other variants were added next to them. The `small/` and `nano/` subdirectories in this GitHub repository also keep the original packages. The combined repository [muscgab/manga-ocr-charspot](https://huggingface.co/muscgab/manga-ocr-charspot) used by package version 2.0.0 stays online; pass `repo_id="muscgab/manga-ocr-charspot"` to keep downloading from it.
+In the `small` and `nano` Hugging Face repositories, the original `model.onnx`, `model.safetensors`, `config.json`, and standalone Python packages are unchanged; `model_fp32.onnx` and the other variants were added next to them. The `small/` and `nano/` subdirectories in this GitHub repository also keep the original packages. The combined Hugging Face repository used by package version 2.0.0 has been removed, so 2.0.0 can no longer download models; upgrade to 2.1.0 or later.
 
 ## Limitations
 

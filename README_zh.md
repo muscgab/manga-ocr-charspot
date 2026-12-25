@@ -131,7 +131,7 @@ hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
 
 ## 兼容性
 
-`small` 和 `nano` 的 Hugging Face 仓库里，原有的 `model.onnx`、`model.safetensors`、`config.json` 和独立 Python 包都没有改动，`model_fp32.onnx` 等变体是在旁边新增的；本仓库的 `small/`、`nano/` 子目录也保留原来的包。2.0.0 版使用的合并仓库 [muscgab/manga-ocr-charspot](https://huggingface.co/muscgab/manga-ocr-charspot) 继续在线，想继续从那里下载可以传 `repo_id="muscgab/manga-ocr-charspot"`。
+`small` 和 `nano` 的 Hugging Face 仓库里，原有的 `model.onnx`、`model.safetensors`、`config.json` 和独立 Python 包都没有改动，`model_fp32.onnx` 等变体是在旁边新增的；本仓库的 `small/`、`nano/` 子目录也保留原来的包。2.0.0 版使用的 Hugging Face 合并仓库已删除，2.0.0 无法再下载模型，请升级到 2.1.0 或更高版本。
 
 ## 局限
 
