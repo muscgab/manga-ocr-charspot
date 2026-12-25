@@ -24,6 +24,7 @@ class OnnxBackend:
         vocab_path: Path,
         threads: int | None = None,
         providers: list[str] | None = None,
+        model_type: str | None = None,
     ):
         cfg = json.loads(Path(config_path).read_text(encoding="utf-8"))
         self.budget = int(cfg["input"]["budget_cells"])
@@ -31,7 +32,7 @@ class OnnxBackend:
         self.rej_id = cfg.get("rej_id")
 
         # nano (1.7M) regresses at 8 threads due to threadpool sync overhead; default to 4T for nano, 8T for small/base
-        default_t = 4 if cfg.get("model_type") == "v1_nano" else 8
+        default_t = 4 if (model_type or cfg.get("model_type")) == "v1_nano" else 8
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads or min(default_t, os.cpu_count() or 1)
         so.inter_op_num_threads = 1

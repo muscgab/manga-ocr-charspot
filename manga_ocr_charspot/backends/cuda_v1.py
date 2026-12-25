@@ -83,6 +83,7 @@ class CudaV1Backend:
         tail_budget: int | None = None,
         nms_budget: int | None = None,
         graphs: bool | None = None,
+        model_type: str | None = None,
     ):
         assert precision in ("fp32", "fp16"), precision
         cfg = json.loads(Path(config_path).read_text(encoding="utf-8"))
@@ -95,7 +96,7 @@ class CudaV1Backend:
         self.dev, self.precision = torch.device(device), precision
         self.dt = torch.float16 if precision == "fp16" else torch.float32
 
-        if cfg.get("model_type") == "v1_nano":
+        if (model_type or cfg.get("model_type")) == "v1_nano":
             self.dense, self.tail = v1_nano.Dense().eval(), v1_nano.Tail(n_out).eval()
             self.emb_dim = v1_nano.EMB
         else:

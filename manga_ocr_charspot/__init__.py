@@ -7,7 +7,7 @@
     ocr(["a.png", "b.png"])                             # -> list[str]
     ocr.read("crop.png")                                # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
 
-Weights are downloaded on demand per model & variant (never cloning all ~810 MB).
+Weights are downloaded on demand per model & variant from that model's own Hugging Face repository.
 """
 from __future__ import annotations
 
@@ -15,8 +15,10 @@ from pathlib import Path
 
 from .hub import resolve_files
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __all__ = ["MangaOcrCharspot"]
+
+_MODEL_TYPES = {"base": "v2", "small": "v1_small", "nano": "v1_nano"}
 
 
 def _auto_backend() -> str:
@@ -60,6 +62,8 @@ class MangaOcrCharspot:
             model_dir: optional local directory holding the model files (disables network downloads).
             cache_dir: optional local cache root (defaults to ~/.cache/manga-ocr-charspot).
             source: "hf" (Hugging Face, honours HF_ENDPOINT) or "modelscope".
+            repo_id: optional repository in the combined layout (`base/`, `small/`, `nano/` subdirectories);
+                by default each model is fetched from its own repository.
             threads: ONNX intra-op CPU thread count (defaults to 4 for nano, 8 for small/base).
             providers: optional ONNX Runtime execution providers list (defaults to ["CPUExecutionProvider"]).
         """
@@ -76,7 +80,7 @@ class MangaOcrCharspot:
             from .backends.onnx import OnnxBackend
             self._b = OnnxBackend(
                 files[variant], files["config"], files["vocab"],
-                threads=threads, providers=providers,
+                threads=threads, providers=providers, model_type=_MODEL_TYPES[model],
             )
         elif self.backend == "cuda":
             files = resolve_files(
@@ -95,7 +99,7 @@ class MangaOcrCharspot:
                 default_prec = "fp16" if model == "nano" else "fp32"
                 self._b = CudaV1Backend(
                     files["safetensors"], files["config"], files["vocab"],
-                    device=device, precision=precision or default_prec, **cuda_kwargs,
+                    device=device, precision=precision or default_prec, model_type=_MODEL_TYPES[model], **cuda_kwargs,
                 )
             else:
                 raise ValueError(f"unknown model {model!r}")

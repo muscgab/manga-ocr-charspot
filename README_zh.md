@@ -1,10 +1,10 @@
 # manga-ocr-charspot
 
-[English](README.md) | 中文 · [Hugging Face](https://huggingface.co/muscgab/manga-ocr-charspot) · [技术报告（`nano` / v1）](nano/TECHNICAL_REPORT_zh.md)
+[English](README.md) | 中文 · Hugging Face：[`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano)、[合集](https://huggingface.co/collections/muscgab/manga-ocr-charspot-6b2db961fcb7fc2add6020ba) · [技术报告（`nano` / v1）](nano/TECHNICAL_REPORT_zh.md)
 
 基于逐字检测的日文漫画文本框 OCR。模型在裁好的文本框里检测每一个字、逐字分类，再用一个小的阅读顺序模块把字排成文本；没有文本解码器。除了文字，还输出每个字的框和分数。
 
-本仓库提供统一的 `manga-ocr-charspot` Python 包、模型代码与完整文档，覆盖三档模型：`base`（44.2M）、`small`（11.0M）和 `nano`（1.7M）。权重统一托管在 Hugging Face 仓库 [muscgab/manga-ocr-charspot](https://huggingface.co/muscgab/manga-ocr-charspot) 的 `base/`、`small/` 和 `nano/` 子目录下。
+本仓库提供统一的 `manga-ocr-charspot` Python 包、模型代码与完整文档，覆盖三档模型：`base`（44.2M）、`small`（11.0M）和 `nano`（1.7M）。权重放在 Hugging Face，每个模型一个仓库：[manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano)。
 
 <img src="small/samples/char_boxes.png" width="100%">
 
@@ -15,7 +15,7 @@
 | | `base` | `small` | `nano` |
 |---|---|---|---|
 | 参数量 | 44.2M | 11.0M | 1.7M |
-| 默认 ONNX（`model.onnx`） | 176.9 MB | 44.0 MB | 6.9 MB |
+| 默认 FP32 ONNX | 176.9 MB | 44.0 MB | 6.9 MB |
 | Read v1.3.3 Composite ↑ | **98.42** | 97.17 | 95.75 |
 | Read v1.3.3 CER % ↓ | **0.95** | 1.37 | 2.14 |
 | Read v1.3.3 EM % ↑ | **94.84** | 92.37 | 89.40 |
@@ -31,8 +31,8 @@
 
 `base` 准确度最高，手写体、拟声字和横排的提升最明显；`small` 在 CPU 上兼顾速度与准确度；`nano` 体积最小、速度最快，适合印刷体和轻量环境。
 
-- **精度**：[JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read)（7,789 框）与 JMangaBench_Hard v1.1（2,980 框），使用官方 `eval/score.py`（RIN v1.2）。Read v1.2（3,142 框，属于 v1.3）为开发集。上表精度对应各档默认 `model.onnx`（`base` 阈值 `0.15`，`small` 和 `nano` 阈值 `0.30`）。
-- **ONNX 速度**：100 张 Read 裁图轮测均值，不含 PIL 缩放，开启 `session.force_spinning_stop=1`（M1 Pro 为 ORT 1.23.2，Xeon Gold 6148 无 VNNI 为 ORT 1.31.0，RTX 2080 Ti 为 ORT 1.23.2 CUDA EP）。`nano` 按 196 格输入（ONNX CUDA EP 的 `9.3 ms` 对应 `nano/model_gpu.onnx`，默认 `nano/model.onnx` 为 `26.4 ms`）；`base` 和 `small` 按 256 格输入。
+- **精度**：[JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read)（7,789 框）与 JMangaBench_Hard v1.1（2,980 框），使用官方 `eval/score.py`（RIN v1.2）。Read v1.2（3,142 框，属于 v1.3）为开发集。上表精度对应各档默认 FP32 ONNX（`base` 阈值 `0.15`，`small` 和 `nano` 阈值 `0.30`）。
+- **ONNX 速度**：100 张 Read 裁图轮测均值，不含 PIL 缩放，开启 `session.force_spinning_stop=1`（M1 Pro 为 ORT 1.23.2，Xeon Gold 6148 无 VNNI 为 ORT 1.31.0，RTX 2080 Ti 为 ORT 1.23.2 CUDA EP）。`nano` 按 196 格输入（ONNX CUDA EP 的 `9.3 ms` 对应 `model_gpu.onnx`，默认 FP32 ONNX 为 `26.4 ms`）；`base` 和 `small` 按 256 格输入。
 - **PyTorch GPU 速度**：RTX 2080 Ti 按 Read 排行榜方法测试（`base`：Triton 融合 fp16 + CUDA Graph，逐页 p50 23.1 ms，离线 `B=1024` 为 677 张/秒；`small`：fp32 CUDA Graph，274 张/秒；`nano`：fp16 CUDA Graph，633 张/秒）。
 - **其他基准**：`small` 与 `nano` 在 Manga109-s（123,014 框）上的成绩及与带解码器 OCR 模型的对照见 [small/README_zh.md](small/README_zh.md) 与 [nano/README_zh.md](nano/README_zh.md)。
 
@@ -68,37 +68,37 @@ manga-ocr-charspot --model base --variant q8 --download-only
 
 ## 权重文件与选型建议
 
-三档模型的全部权重都在 [muscgab/manga-ocr-charspot](https://huggingface.co/muscgab/manga-ocr-charspot)（14 个权重文件，合计约 811 MB）。如果只需要其中某一个模型，不要整仓 `git clone`，直接用 Python 包、`hf download --include` 或单文件链接（`https://huggingface.co/muscgab/manga-ocr-charspot/resolve/main/<路径>`；国内可设 `HF_ENDPOINT=https://hf-mirror.com`）。各文件的字节数和 SHA-256 见 [manifest.json](manifest.json)。
+每个模型有自己的 Hugging Face 仓库：[manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano)。Python 包只下载用到的文件；自己下载单个文件可用 `hf download` 或直链（`https://huggingface.co/muscgab/manga-ocr-charspot-<模型>/resolve/main/<文件名>`；国内可设 `HF_ENDPOINT=https://hf-mirror.com`）。各文件的字节数和 SHA-256 见 [manifest.json](manifest.json)。
 
 ```bash
-hf download muscgab/manga-ocr-charspot --include "base/model.onnx" "base/config.json" "base/vocab.json"
+hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
 ```
 
 按硬件场景推荐选择：
 
-- **通用 / 默认 CPU**：`*/model.onnx`（不含级联的 FP32）。追求精度选 `base`，速度与精度均衡选 `small`，极速或纯印刷体选 `nano`。
-- **Apple Silicon / ARM64 CPU**：追求最快选 `base/model_q8_fast.onnx` 或 `small/model_q8_fast.onnx`；不想引入级联误差选 `base/model_q8.onnx` 或 `small/model_q8.onnx`；`nano` 选 `nano/model_q8.onnx`。
-- **无 VNNI 的 x86 CPU**：选 `base/model_fast.onnx`、`small/model_fast.onnx` 或 `nano/model.onnx`（无 VNNI 机器不要选 `q8`）。
-- **NVIDIA GPU**：最快方案是用 PyTorch CUDA 后端加载 `*/model.safetensors`；若使用 ONNX Runtime CUDA EP，选 `base/model.onnx`、`small/model.onnx` 或 `nano/model_gpu.onnx`（GPU 上不要选 `*_fast`）。
+- **通用 / 默认 CPU**：不含级联的默认 FP32 ONNX（`base` 是 `model.onnx`，`small` 和 `nano` 是 `model_fp32.onnx`）。追求精度选 `base`，速度与精度均衡选 `small`，极速或纯印刷体选 `nano`。
+- **Apple Silicon / ARM64 CPU**：追求最快选 `model_q8_fast.onnx`（`base`、`small`）；不想引入级联误差，或者用 `nano`，选 `model_q8.onnx`。
+- **无 VNNI 的 x86 CPU**：选 `model_fast.onnx`（`base`、`small`）或 `model_fp32.onnx`（`nano`）；无 VNNI 机器不要选 `q8`。
+- **NVIDIA GPU**：最快方案是用 PyTorch CUDA 后端加载 `model.safetensors`；若使用 ONNX Runtime CUDA EP，选默认 FP32 ONNX（`base`、`small`）或 `model_gpu.onnx`（`nano`）。GPU 上不要选 `*_fast`。
 
 所有单文件 ONNX 输入输出接口一致：输入 `img [1, 3, H, W]`（float32，0–255 RGB，高宽为 16 的倍数），输出 `boxes [N, 4]`、`scores [N]`、`ids [N]`、`order [N]`；图中不包含 `ScatterND` 和 Stem 非对称 `Pad` 节点。
 
-| 文件 | 大小 | 用途 | M1 Pro（均值 / p50） | Xeon 6148 无 VNNI（均值 / p50） | 2080 Ti ONNX CUDA | Read EM / Hard EM |
-|---|---:|---|---|---|---|---|
-| `base/model.onnx` | 176.9 MB | 默认 FP32（无级联） | 75.4 / 74.6 ms (8T) | 68.1 / 66.9 ms (8T) | 15.2 ms | 94.84% / 89.56% |
-| `base/model_fast.onnx` | 177.2 MB | FP32 + 2×2 级联（x86 CPU） | 41.7 / 29.3 ms (8T) | 45.3 / 30.8 ms (8T) | 22.1 ms | 94.88% / 89.06% |
-| `base/model_q8.onnx` | 49.5 MB | 8 位 `MatMulNBits`（ARM64） | 56.2 / 55.2 ms (8T) | 107.4 ms | — | 94.84% / 89.60% |
-| `base/model_q8_fast.onnx` | 49.8 MB | 8 位 + 2×2 级联（ARM64） | 31.5 / 21.7 ms (8T) | 61.5 ms | — | 94.84% / 89.06% |
-| `base/model.safetensors` | 176.6 MB | PyTorch FP32（重参折叠后） | — | — | — | 94.85% / 89.60% |
-| `small/model.onnx` | 44.0 MB | 默认 FP32（NHWC，无级联） | 24.7 / 20.2 ms (8T) | 21.9 / 21.8 ms (8T) | 10.7 ms | 92.37% / 75.17% |
-| `small/model_fast.onnx` | 44.1 MB | FP32 + 2×2 级联（NCHW，x86 CPU） | — | 18.3 / 9.5 ms (8T) | — | 92.76% / 76.21% |
-| `small/model_q8.onnx` | 13.0 MB | 8 位 `MatMulNBits`（ARM64） | 19.8 / 19.6 ms (4T) | 36.1 ms | — | 92.30% / 75.00% |
-| `small/model_q8_fast.onnx` | 13.1 MB | 8 位 + 2×2 级联（ARM64） | 14.1 / 7.4 ms (8T) | 30.2 ms | — | 92.76% / 76.14% |
-| `small/model.safetensors` | 43.9 MB | PyTorch FP32 | — | — | — | 92.37% / 75.17% |
-| `nano/model.onnx` | 6.9 MB | 默认 FP32（NCHW，CPU） | 6.54 / 6.58 ms (4T) | 6.29 / 6.42 ms (8T) | 26.4 ms | 89.40% / 66.04% |
-| `nano/model_gpu.onnx` | 6.9 MB | FP32（NHWC，ONNX CUDA EP） | 6.28 / 5.99 ms (4T) | 8.39 ms | 9.3 ms | 89.40% / 66.04% |
-| `nano/model_q8.onnx` | 2.2 MB | 8 位 `MatMulNBits`（ARM64） | 5.74 / 5.59 ms (4T) | 12.9 ms | — | 89.27% / 65.94% |
-| `nano/model.safetensors` | 6.8 MB | PyTorch FP32 | — | — | — | 89.40% / 66.04% |
+| 模型 | 文件 | 大小 | 用途 | M1 Pro（均值 / p50） | Xeon 6148 无 VNNI（均值 / p50） | 2080 Ti ONNX CUDA | Read EM / Hard EM |
+|---|---|---:|---|---|---|---|---|
+| `base` | `model.onnx` | 176.9 MB | 默认 FP32（无级联） | 75.4 / 74.6 ms (8T) | 68.1 / 66.9 ms (8T) | 15.2 ms | 94.84% / 89.56% |
+| `base` | `model_fast.onnx` | 177.2 MB | FP32 + 2×2 级联（x86 CPU） | 41.7 / 29.3 ms (8T) | 45.3 / 30.8 ms (8T) | 22.1 ms | 94.88% / 89.06% |
+| `base` | `model_q8.onnx` | 49.5 MB | 8 位 `MatMulNBits`（ARM64） | 56.2 / 55.2 ms (8T) | 107.4 ms | — | 94.84% / 89.60% |
+| `base` | `model_q8_fast.onnx` | 49.8 MB | 8 位 + 2×2 级联（ARM64） | 31.5 / 21.7 ms (8T) | 61.5 ms | — | 94.84% / 89.06% |
+| `base` | `model.safetensors` | 176.6 MB | PyTorch FP32（重参折叠后） | — | — | — | 94.85% / 89.60% |
+| `small` | `model_fp32.onnx` | 44.0 MB | 默认 FP32（NHWC，无级联） | 24.7 / 20.2 ms (8T) | 21.9 / 21.8 ms (8T) | 10.7 ms | 92.37% / 75.17% |
+| `small` | `model_fast.onnx` | 44.1 MB | FP32 + 2×2 级联（NCHW，x86 CPU） | — | 18.3 / 9.5 ms (8T) | — | 92.76% / 76.21% |
+| `small` | `model_q8.onnx` | 13.0 MB | 8 位 `MatMulNBits`（ARM64） | 19.8 / 19.6 ms (4T) | 36.1 ms | — | 92.30% / 75.00% |
+| `small` | `model_q8_fast.onnx` | 13.1 MB | 8 位 + 2×2 级联（ARM64） | 14.1 / 7.4 ms (8T) | 30.2 ms | — | 92.76% / 76.14% |
+| `small` | `model.safetensors` | 43.9 MB | PyTorch FP32 | — | — | — | 92.37% / 75.17% |
+| `nano` | `model_fp32.onnx` | 6.9 MB | 默认 FP32（NCHW，CPU） | 6.54 / 6.58 ms (4T) | 6.29 / 6.42 ms (8T) | 26.4 ms | 89.40% / 66.04% |
+| `nano` | `model_gpu.onnx` | 6.9 MB | FP32（NHWC，ONNX CUDA EP） | 6.28 / 5.99 ms (4T) | 8.39 ms | 9.3 ms | 89.40% / 66.04% |
+| `nano` | `model_q8.onnx` | 2.2 MB | 8 位 `MatMulNBits`（ARM64） | 5.74 / 5.59 ms (4T) | 12.9 ms | — | 89.27% / 65.94% |
+| `nano` | `model.safetensors` | 6.8 MB | PyTorch FP32 | — | — | — | 89.40% / 66.04% |
 
 说明：
 
@@ -131,7 +131,7 @@ hf download muscgab/manga-ocr-charspot --include "base/model.onnx" "base/config.
 
 ## 兼容性
 
-旧的独立 Hugging Face 仓库（[muscgab/manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[muscgab/manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano)）以及本仓库里的 `small/`、`nano/` 子目录保持原权重和旧包结构不变，已有集成代码不受影响。
+`small` 和 `nano` 的 Hugging Face 仓库里，原有的 `model.onnx`、`model.safetensors`、`config.json` 和独立 Python 包都没有改动，`model_fp32.onnx` 等变体是在旁边新增的；本仓库的 `small/`、`nano/` 子目录也保留原来的包。2.0.0 版使用的合并仓库 [muscgab/manga-ocr-charspot](https://huggingface.co/muscgab/manga-ocr-charspot) 继续在线，想继续从那里下载可以传 `repo_id="muscgab/manga-ocr-charspot"`。
 
 ## 局限
 
