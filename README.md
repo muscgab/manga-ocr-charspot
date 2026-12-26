@@ -4,8 +4,6 @@ English | [中文](README_zh.md) · Hugging Face: [`v2-base`](https://huggingfac
 
 OCR for Japanese manga text boxes. CharSpot finds every character in a cropped text box, classifies it, and predicts the reading order. There is no text decoder. Besides the text, it returns a box and a score for each character.
 
-<img src="assets/v2/pareto.png" width="100%" alt="Exact match against parameter count on Read and Hard">
-
 ## Models
 
 | Model | Params | Read EM % | Hard EM % | ms per crop, M1 Pro | Default ONNX | Suited to |

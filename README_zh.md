@@ -4,10 +4,6 @@
 
 日文漫画文字框 OCR。CharSpot 在裁好的文字框里找出每一个字，逐字分类，再预测阅读顺序，没有文本解码器。除了文字，还输出每个字的框和分数。
 
-<img src="assets/v2/pareto.png" width="100%" alt="Exact match against parameter count on Read and Hard">
-
-参数量与整句正确率。蓝点是 v2，灰点是第一代，空心圆是公开榜单上的其他模型（Hayai v2.7 是我们用它现在的权重重测的），菱形是没有公开参数量的大语言模型（它们也参与过这两份考卷的标注）。虚线是参数量不超过横坐标时的最高成绩。
-
 ## 模型
 
 | 模型 | 参数量 | Read EM % | Hard EM % | M1 Pro 毫秒/张 | 默认 ONNX | 适合 |
