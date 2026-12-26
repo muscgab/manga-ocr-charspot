@@ -1,141 +1,176 @@
 # manga-ocr-charspot
 
-[English](README.md) | 中文 · Hugging Face：[`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano)、[合集](https://huggingface.co/collections/muscgab/manga-ocr-charspot-6b2db961fcb7fc2add6020ba) · [技术报告（`nano` / v1）](nano/TECHNICAL_REPORT_zh.md)
+[English](README.md) | 中文 · Hugging Face：[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) · [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) · [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) · [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) · [第一代模型](FIRST_SERIES_zh.md)
 
-基于逐字检测的日文漫画文本框 OCR。模型在裁好的文本框里检测每一个字、逐字分类，再用一个小的阅读顺序模块把字排成文本；没有文本解码器。除了文字，还输出每个字的框和分数。
+日文漫画文字框 OCR。CharSpot 在裁好的文字框里找出每一个字，逐字分类，再预测阅读顺序，没有文本解码器。除了文字，还输出每个字的框和分数。
 
-本仓库提供统一的 `manga-ocr-charspot` Python 包、模型代码与完整文档，覆盖三档模型：`base`（44.2M）、`small`（11.0M）和 `nano`（1.7M）。权重放在 Hugging Face，每个模型一个仓库：[manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano)。
+<img src="assets/v2/pareto.png" width="100%" alt="Exact match against parameter count on Read and Hard">
 
-<img src="small/samples/char_boxes.png" width="100%">
+参数量与整句正确率。蓝点是 v2，灰点是第一代，空心圆是公开榜单上的其他模型（Hayai v2.7 是我们用它现在的权重重测的），菱形是没有公开参数量的大语言模型（它们也参与过这两份考卷的标注）。虚线是参数量不超过横坐标时的最高成绩。
 
-三个 Read v1.3 文本框上的输出示例（`small`）：红框为逐字框，蓝字为阅读顺序。裁图来自 [JMangaBench_Read](https://github.com/muscgab/JMangaBench_Read)（CC BY-NC-SA 4.0）。
+## 模型
 
-## 跑分对比
+| 模型 | 参数量 | Read EM % | Hard EM % | M1 Pro 毫秒/张 | 默认 ONNX | 适合 |
+|---|---:|---:|---:|---:|---:|---|
+| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 95.99 | 92.95 | 36.0 (fast) / 89.4 | 192.9 MB | 最准 |
+| [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) | 10.3M | 95.21 | 90.97 | 11.0 (fast) / 28.5 | 41.8 MB | 通用 |
+| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 94.70 | 90.07 | 7.4 (fast) / 16.3 | 21.5 MB | CPU 上最快 |
+| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 92.40 | 86.28 | 9.2 | 7.8 MB | 文件最小 |
 
-| | `base` | `small` | `nano` |
-|---|---|---|---|
-| 参数量 | 44.2M | 11.0M | 1.7M |
-| 默认 FP32 ONNX | 176.9 MB | 44.0 MB | 6.9 MB |
-| Read v1.3.3 Composite ↑ | **98.42** | 97.17 | 95.75 |
-| Read v1.3.3 CER % ↓ | **0.95** | 1.37 | 2.14 |
-| Read v1.3.3 EM % ↑ | **94.84** | 92.37 | 89.40 |
-| EM 印刷 / 非印刷 % ↑ | **96.97** / **88.28** | 96.49 / 79.71 | 95.59 / 70.35 |
-| EM 横排 % ↑（439 框） | **87.70** | 75.40 | 65.83 |
-| JMB-Hard v1.1 Score ↑ | **96.23** | 90.30 | 85.33 |
-| JMB-Hard v1.1 CER % ↓ | **4.36** | 11.01 | 17.47 |
-| JMB-Hard v1.1 EM % ↑ | **89.56** | 75.17 | 66.04 |
-| CPU（M1 Pro，默认 fp32，8 核 / 4 核）↓ | 75.4 / — ms | 24.7 / 26.4 ms | 6.96 / **6.54** ms |
-| CPU（Xeon 6148，默认 fp32，8 核）↓ | 68.1 ms | 21.9 ms | **6.29** ms |
-| GPU（RTX 2080 Ti，PyTorch）逐张 ↓ | **3.70** ms | 7.2 ms | 5.2 ms |
-| GPU（RTX 2080 Ti，ONNX CUDA EP）↓ | 15.2 ms | 10.7 ms | **9.3** ms |
-
-`base` 准确度最高，手写体、拟声字和横排的提升最明显；`small` 在 CPU 上兼顾速度与准确度；`nano` 体积最小、速度最快，适合印刷体和轻量环境。
-
-- **精度**：[JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read)（7,789 框）与 JMangaBench_Hard v1.1（2,980 框），使用官方 `eval/score.py`（RIN v1.2）。Read v1.2（3,142 框，属于 v1.3）为开发集。上表精度对应各档默认 FP32 ONNX（`base` 阈值 `0.15`，`small` 和 `nano` 阈值 `0.30`）。
-- **ONNX 速度**：100 张 Read 裁图轮测均值，不含 PIL 缩放，开启 `session.force_spinning_stop=1`（M1 Pro 为 ORT 1.23.2，Xeon Gold 6148 无 VNNI 为 ORT 1.31.0，RTX 2080 Ti 为 ORT 1.23.2 CUDA EP）。`nano` 按 196 格输入（ONNX CUDA EP 的 `9.3 ms` 对应 `model_gpu.onnx`，默认 FP32 ONNX 为 `26.4 ms`）；`base` 和 `small` 按 256 格输入。
-- **PyTorch GPU 速度**：RTX 2080 Ti 按 Read 排行榜方法测试（`base`：Triton 融合 fp16 + CUDA Graph，逐页 p50 23.1 ms，离线 `B=1024` 为 677 张/秒；`small`：fp32 CUDA Graph，274 张/秒；`nano`：fp16 CUDA Graph，633 张/秒）。
-- **其他基准**：`small` 与 `nano` 在 Manga109-s（123,014 框）上的成绩及与带解码器 OCR 模型的对照见 [small/README_zh.md](small/README_zh.md) 与 [nano/README_zh.md](nano/README_zh.md)。
+EM 是整句一个字都不错的比例。Read 是日常漫画文字，Hard 是拟声字、手写体和花体字。
 
 ## 用法
 
-安装包本身不含权重，首次调用时按需下载选中的单个文件并校验 SHA-256，默认缓存至 `~/.cache/manga-ocr-charspot`：
-
 ```bash
-pip install "git+https://github.com/muscgab/manga-ocr-charspot[cpu]"   # ONNX Runtime（CPU）
-# GPU 装 ".[cuda]"；Linux NVIDIA 显卡上需要 base 的 Triton 融合加速装 ".[triton]"
+# [cpu] 用 ONNX Runtime；[cuda] 用 PyTorch 跑 NVIDIA 显卡
+pip install "manga-ocr-charspot[cpu] @ git+https://github.com/muscgab/manga-ocr-charspot"
+manga-ocr-charspot --model v2-small crop.png
 ```
 
 ```python
 from manga_ocr_charspot import MangaOcrCharspot
 
-ocr = MangaOcrCharspot("base")                      # "base" | "small" | "nano"；ONNX 默认为 "fp32"
-ocr("crop.png")                                     # -> str
-ocr(["a.png", "b.png"])                             # -> list[str]
-ocr.read("crop.png")                                # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
+ocr = MangaOcrCharspot("v2-small")   # 有 CUDA 版 PyTorch 时用显卡，否则用 ONNX Runtime（CPU）
+ocr("crop.png")                # -> str
+ocr(["a.png", "b.png"])        # -> list[str]
+ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
 
-# 需要加速时可显式指定变体：
-ocr_arm = MangaOcrCharspot("base", backend="onnx", variant="q8_fast")   # ARM64 / Apple Silicon
-ocr_x86 = MangaOcrCharspot("base", backend="onnx", variant="fast")      # 无 VNNI 的 x86 CPU
+# CPU 上更快
+MangaOcrCharspot("v2-small", backend="onnx", variant="fast")
+
+# 用 ONNX Runtime 跑 NVIDIA 显卡（需要 onnxruntime-gpu）
+MangaOcrCharspot("v2-small", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
 ```
 
-命令行：
+输入是一个文字框的裁图，不是整页。第一次调用时会下载用到的文件并核对 SHA-256。国内下载可以设 `HF_ENDPOINT=https://hf-mirror.com`。
 
-```bash
-manga-ocr-charspot --model base crop.png
-manga-ocr-charspot --model small --variant q8_fast --chars crop.png
-manga-ocr-charspot --model base --variant q8 --download-only
-```
+`chars` 按阅读顺序排列，`box` 是原图像素坐标。不写模型名时仍然加载第一代 `base`，已有代码的结果不变。
 
-## 权重文件与选型建议
+## 成绩
 
-每个模型有自己的 Hugging Face 仓库：[manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base)、[manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)、[manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano)。Python 包只下载用到的文件；自己下载单个文件可用 `hf download` 或直链（`https://huggingface.co/muscgab/manga-ocr-charspot-<模型>/resolve/main/<文件名>`；国内可设 `HF_ENDPOINT=https://hf-mirror.com`）。各文件的字节数和 SHA-256 见 [manifest.json](manifest.json)。
+<a id="benchmarks"></a>
 
-```bash
-hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
-```
+<img src="assets/v2/bars.png" width="100%" alt="Exact match of the first series and v2 on Read and Hard">
 
-按硬件场景推荐选择：
+各模型的整句正确率。两根横线是第一代 `small` 和 `base` 的成绩；纵轴从 50 开始。
 
-- **通用 / 默认 CPU**：不含级联的默认 FP32 ONNX（`base` 是 `model.onnx`，`small` 和 `nano` 是 `model_fp32.onnx`）。追求精度选 `base`，速度与精度均衡选 `small`，极速或纯印刷体选 `nano`。
-- **Apple Silicon / ARM64 CPU**：追求最快选 `model_q8_fast.onnx`（`base`、`small`）；不想引入级联误差，或者用 `nano`，选 `model_q8.onnx`。
-- **无 VNNI 的 x86 CPU**：选 `model_fast.onnx`（`base`、`small`）或 `model_fp32.onnx`（`nano`）；无 VNNI 机器不要选 `q8`。
-- **NVIDIA GPU**：最快方案是用 PyTorch CUDA 后端加载 `model.safetensors`；若使用 ONNX Runtime CUDA EP，选默认 FP32 ONNX（`base`、`small`）或 `model_gpu.onnx`（`nano`）。GPU 上不要选 `*_fast`。
+`v2-nano`（1.9M）和第一代 `small`（11.0M）相比，Read 相同（相差 0.03 个百分点），Hard 高 11.1 个百分点。`v2-tiny`（5.3M）和第一代 `base`（44.2M）基本持平，Read 低 0.14，Hard 高 0.51。
 
-所有单文件 ONNX 输入输出接口一致：输入 `img [1, 3, H, W]`（float32，0–255 RGB，高宽为 16 的倍数），输出 `boxes [N, 4]`、`scores [N]`、`ids [N]`、`order [N]`；图中不包含 `ScatterND` 和 Stem 非对称 `Pad` 节点。
+| 模型 | 参数量 | Read EM % ↑ | Read CER % ↓ | Hard EM % ↑ | Hard CER % ↓ |
+|---|---:|---:|---:|---:|---:|
+| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **95.99** | **0.55** | **92.95** | **2.77** |
+| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.21** | **0.70** | **90.97** | **3.47** |
+| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **94.70** | **0.77** | **90.07** | **3.91** |
+| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **92.40** | **1.10** | **86.28** | **5.64** |
+| [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base) (第一代) | 44.2M | 94.84 | 0.95 | 89.56 | 4.36 |
+| [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small) (第一代) | 11.0M | 92.37 | 1.37 | 75.17 | 11.01 |
+| [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano) (第一代) | 1.7M | 89.40 | 2.14 | 66.04 | 17.47 |
+| ns3-98k | 131M | 95.99 | 0.73 | 92.42 | 3.09 |
+| Hayai v2.7 Supernova (auto) | 158M | 95.63 | 0.81 | 91.28 | 3.34 |
+| manga-ocr-base-CPT-flex | 111M | 91.71 | 1.50 | 75.64 | 10.76 |
+| PaddleOCR-VL-1.6 manga LoRA v6 | 959M | 89.33 | 2.02 | 79.90 | 8.75 |
+| PaddleOCR-VL-1.6 manga LoRA v8_preview | 906M | — | — | 86.21 | 6.03 |
+| PaddleOCR-VL-For-Manga | 959M | 87.91 | 1.99 | — | — |
+| mangaOCR | 111M | 78.52 | 4.81 | 31.41 | 48.16 |
 
-| 模型 | 文件 | 大小 | 用途 | M1 Pro（均值 / p50） | Xeon 6148 无 VNNI（均值 / p50） | 2080 Ti ONNX CUDA | Read EM / Hard EM |
-|---|---|---:|---|---|---|---|---|
-| `base` | `model.onnx` | 176.9 MB | 默认 FP32（无级联） | 75.4 / 74.6 ms (8T) | 68.1 / 66.9 ms (8T) | 15.2 ms | 94.84% / 89.56% |
-| `base` | `model_fast.onnx` | 177.2 MB | FP32 + 2×2 级联（x86 CPU） | 41.7 / 29.3 ms (8T) | 45.3 / 30.8 ms (8T) | 22.1 ms | 94.88% / 89.06% |
-| `base` | `model_q8.onnx` | 49.5 MB | 8 位 `MatMulNBits`（ARM64） | 56.2 / 55.2 ms (8T) | 107.4 ms | — | 94.84% / 89.60% |
-| `base` | `model_q8_fast.onnx` | 49.8 MB | 8 位 + 2×2 级联（ARM64） | 31.5 / 21.7 ms (8T) | 61.5 ms | — | 94.84% / 89.06% |
-| `base` | `model.safetensors` | 176.6 MB | PyTorch FP32（重参折叠后） | — | — | — | 94.85% / 89.60% |
-| `small` | `model_fp32.onnx` | 44.0 MB | 默认 FP32（NHWC，无级联） | 24.7 / 20.2 ms (8T) | 21.9 / 21.8 ms (8T) | 10.7 ms | 92.37% / 75.17% |
-| `small` | `model_fast.onnx` | 44.1 MB | FP32 + 2×2 级联（NCHW，x86 CPU） | — | 18.3 / 9.5 ms (8T) | — | 92.76% / 76.21% |
-| `small` | `model_q8.onnx` | 13.0 MB | 8 位 `MatMulNBits`（ARM64） | 19.8 / 19.6 ms (4T) | 36.1 ms | — | 92.30% / 75.00% |
-| `small` | `model_q8_fast.onnx` | 13.1 MB | 8 位 + 2×2 级联（ARM64） | 14.1 / 7.4 ms (8T) | 30.2 ms | — | 92.76% / 76.14% |
-| `small` | `model.safetensors` | 43.9 MB | PyTorch FP32 | — | — | — | 92.37% / 75.17% |
-| `nano` | `model_fp32.onnx` | 6.9 MB | 默认 FP32（NCHW，CPU） | 6.54 / 6.58 ms (4T) | 6.29 / 6.42 ms (8T) | 26.4 ms | 89.40% / 66.04% |
-| `nano` | `model_gpu.onnx` | 6.9 MB | FP32（NHWC，ONNX CUDA EP） | 6.28 / 5.99 ms (4T) | 8.39 ms | 9.3 ms | 89.40% / 66.04% |
-| `nano` | `model_q8.onnx` | 2.2 MB | 8 位 `MatMulNBits`（ARM64） | 5.74 / 5.59 ms (4T) | 12.9 ms | — | 89.27% / 65.94% |
-| `nano` | `model.safetensors` | 6.8 MB | PyTorch FP32 | — | — | — | 89.40% / 66.04% |
+- 考卷：[JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read)（7,789 框）和 [JMangaBench_Hard v1.1](https://github.com/muscgab/JMangaBench_Hard)（2,980 框），官方 `eval/score.py`（RIN v1.2）。EM 是整句全对的比例，CER 是错字率。换了考卷版本，分数不能直接相比。
+- 利益关系：两份考卷和这些模型出自同一作者。其他模型的分数取自两份考卷的公开榜单，是当时测的那一版权重，新版可能更高。Hayai v2.7 例外：榜单上是它的旧权重，我们在 2026-12-26 用它现在的权重（2026-11-22 上传）重测，官方代码、`max_patches="auto"`、fp16。“—”表示没有测过。
+- 开发集：训练中用 Read v1.2（3,142 框，绝大部分并入了 v1.3.3）和 Hard 里固定的 500 框决定何时停训、选哪一步，所以这部分成绩略偏乐观。v1.3 新增的 4,660 框没有用于选点，EM 为：v2-base 96.20、v2-small 95.32、v2-tiny 94.81、v2-nano 92.49。
+- 训练数据和考卷：训练图里，8 个字以上且文字与 Read 标签相同的已剔除；没有做整页图片去重，不能排除少量页面重合。
 
-说明：
+### 分项成绩
 
-- `q8` 变体使用 ONNX Runtime 的 `MatMulNBits`（需 `onnxruntime>=1.18`），在 ARM64 上提速明显，在无 VNNI 的旧 x86 CPU 上反而更慢；带 AVX-VNNI / AVX-512 VNNI 的消费级 x86 尚未实测。
-- `*_fast.onnx` 在图内通过 `If` 分支先对 2×2 缩小的图做一次前向，遇到分类把握低或疑似漏检时再切回原图重跑。GPU 上运行会慢于无级联版本。在 `small` 上，2×2 先读对大字反而提升了 Read 和 Hard 分数；在 `base` 上会使 Hard EM 降低 0.54 个百分点；`nano`（196 格）缩半后超过一半样本会触发重读，因此不提供级联版。
-- 内嵌 `If` 级联目前在 macOS / Linux 的 ORT CPU 与 CUDA EP 上验证通过，DirectML、CoreML、移动端和浏览器 WASM 尚未实机验证。
-- `nano` 在 M1 Pro 上 4 线程最快，8 线程下同步开销会抵消并行收益。
+| | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---:|---:|---:|---:|
+| Read Composite ↑ | 98.82 | 98.62 | 98.44 | 97.61 |
+| Read EM，印刷体（5,877 框）% ↑ | 97.67 | 97.23 | 97.24 | 96.39 |
+| Read EM，非印刷体（1,912 框）% ↑ | 90.85 | 89.02 | 86.87 | 80.13 |
+| Read EM，竖排（7,158 框）% ↑ | 96.31 | 95.79 | 95.38 | 93.57 |
+| Read EM，横排（439 框）% ↑ | 92.48 | 88.15 | 86.79 | 77.45 |
+| Hard Score ↑ | 97.50 | 96.79 | 96.51 | 95.08 |
 
-## 原理与三档架构对照
+<img src="assets/v2/subsets.png" width="100%" alt="Exact match by subset, first series and v2 at the same size">
 
-<p align="center"><img src="nano/samples/pipeline.png" width="70%"></p>
+同一尺寸的两代模型在各类文字上的整句正确率。空心是第一代，实心是 v2。
 
-推理流程示意（图为 `nano` stride-8 路径，矢量版见 [nano/samples/pipeline.pdf](nano/samples/pipeline.pdf)）：骨干网络与 stride-16 全局编码器输出字心热图、字框偏移、注音标记与字特征图；高于阈值的峰值经解码、NMS 和去注音得到无序字框；轻量级尾部 Transformer 对检测到的字做逐字分类，并预测两两后继与起止得分，经贪心连链输出阅读顺序。
+## 速度
 
-| | `nano`（v1） | `small`（v1） | `base`（v2 / S2） |
-|---|---|---|---|
-| 输入预算（16×16 格） | ≤ 196 | ≤ 256 | ≤ 256 |
-| CNN 骨干通道 / 块数 | 48 / 96 / 192；[2, 3, 5] | 108 / 216 / 432；[2, 3, 5] | 160 / 320 / 640；[2, 3, 7]（ChanRMSNorm，Stage-3 ConvSwiGLU） |
-| Stride-16 编码器 | 1 层，d=192，3 头 | 2 层，d=432，6 头，QK-Norm | 3 层，d=512，8 头，2D RoPE，QK-RMSNorm，SwiGLU 1280，1×7/7×1 十字卷积 |
-| Neck 与检测步幅 | P16→P8 融合；stride 8 | P16→P8 融合；stride 8 | P16→P8→P4（折叠 7×7 RepLK DWConv，c=192）；stride 4 |
-| 字特征采样 | 64 维（P8，4 点采样） | 144 维（P8，4 点采样） | 双尺度 P4（128 维，4×4）+ P8（64 维，2×2）→ 320 维 |
-| 尾部（分类与排序） | 2 层，d=64，4 头 | 4 层，d=192，12 头 | 6 层，d=384，6 头，SwiGLU 1024，2D 相对几何偏置 |
-| 输出类别与解码阈值 | 6,830；`heat > 0.30` | 6,830；`heat > 0.30` | 6,831（含拒绝类 `rej_id=6830`，图内过滤）；`heat > 0.15` |
-| 参数量（折叠后） | 1,703,263 | 10,960,137 | 44,153,422 |
+| 毫秒/张 ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast | RTX 2080 Ti, ONNX | RTX 2080 Ti, PyTorch |
+|---|---:|---:|---:|---:|---:|---:|
+| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 | 15.5 | 34.4 |
+| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 | 14.5 | 22.9 |
+| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 | 13.4 | 19.3 |
+| `v2-nano` | 9.2 | — | 10.0 | — | 12.0 | 16.3 |
 
-## 技术报告与详细文档
+100 张裁图（Read 72 张、Hard 28 张）的平均值，逐张推理，不含图片缩放，CPU 用 4 线程。M1 Pro 为 ONNX Runtime 1.23.2，Xeon Gold 6148 为 1.31.0，RTX 2080 Ti 为 ONNX Runtime 1.23.2（CUDA）和 PyTorch 2.5.1（fp16）。
 
-- **技术报告（`nano` / v1 设计、消融实验、训练流程与错误分析）**：[nano/TECHNICAL_REPORT_zh.md](nano/TECHNICAL_REPORT_zh.md) | [English](nano/TECHNICAL_REPORT.md)
-- **原独立模型说明与 Manga109-s 成绩**：[small/README_zh.md](small/README_zh.md)（[English](small/README.md)）· [nano/README_zh.md](nano/README_zh.md)（[English](nano/README.md)）
+`fast` 先读缩小的图，没有把握时再读原图。速度是默认文件的 1.8～2.6 倍，两份考卷上的整句正确率相差不超过 0.34 个百分点。它只适合 CPU，显卡上请用默认文件。
 
-## 兼容性
+在 RTX 2080 Ti 上，ONNX Runtime CUDA 的速度是 PyTorch 后端的 1.4～2.2 倍。v2 还没有第一代 `base` 那样的 Triton 加速，逐张推理时第一代 `base` 仍然更快（它自己的测法下是 3.7 毫秒，见[第一代文档](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES_zh.md)）。
 
-`small` 和 `nano` 的 Hugging Face 仓库里，原有的 `model.onnx`、`model.safetensors`、`config.json` 和独立 Python 包都没有改动，`model_fp32.onnx` 等变体是在旁边新增的；本仓库的 `small/`、`nano/` 子目录也保留原来的包。2.0.0 版使用的 Hugging Face 合并仓库已删除，2.0.0 无法再下载模型，请升级到 2.1.0 或更高版本。
+## 文件
 
-## 局限
+每个模型一个 Hugging Face 仓库。下表是文件大小，以及这个文件自己的 Read / Hard 整句正确率。
 
-`small` 和 `nano` 在潦草手写和横排文字上弱于带解码器的 OCR。`base` 在 JMB-Hard 和横排上缩小了这一差距，但极密集或强艺术化字体仍难于常规印刷对白。
+| 文件 | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---:|---:|---:|---:|
+| `model.onnx` | 192.9 MB<br>95.99 / 92.92 | 41.8 MB<br>95.21 / 90.97 | 21.5 MB<br>94.72 / 90.03 | 7.8 MB<br>92.41 / 86.34 |
+| `model_fast.onnx` | 193.1 MB<br>96.06 / 93.02 | 41.9 MB<br>95.25 / 90.94 | 21.5 MB<br>94.57 / 90.37 | — |
+| `model.safetensors` | 188.8 MB<br>95.99 / 92.95 | 41.3 MB<br>95.21 / 90.97 | 21.3 MB<br>94.70 / 90.07 | 7.7 MB<br>92.40 / 86.28 |
+
+所有 ONNX 文件接口相同：输入 `img [1, 3, H, W]`（float32，RGB，0～255，高和宽是 16 的倍数），输出 `boxes [N, 4]`、`scores [N]`、`ids [N]`、`order [N]`。按 `order` 把 `ids` 查字表拼起来就是文字。单独的 `゛`、`゜` 排在它所属的字后面，框和那个字相同。缩放和补边见代码包的 `core.preprocess`。
+
+## 原理
+
+<img src="assets/v2/arch_overview.png" width="100%" alt="Network overview of v1-small and v2-small">
+
+网络结构，以 small 为例，左边是第一代，右边是 v2。浅蓝底是新增或改动的模块，蓝线是新增的通路。
+
+v2 的改动：
+
+- **回头看图**：认字时，再看一遍这个字周围和整张图的特征。`v2-base` 每层都看，`v2-small` 前两层，`v2-tiny` 第一层，`v2-nano` 没有。
+- **整句定顺序**：第一代逐字往后接，接错了不能回头；v2 找整句总分最高的顺序。
+- **独立浊点**：`あ゛`、`ん゛` 这类没有标准写法的浊音，在字后面单独输出 `゛`。
+- **更细的检测**：四个模型都在步长 4 上找字，第一代 `small` 和 `nano` 是步长 8。
+
+第一代 `base` 已经有步长 4 检测和图中大部分浅蓝色模块，前三项是 v2 新加的。
+
+<img src="assets/v2/arch_blocks.png" width="100%" alt="Building blocks of the first series and v2">
+
+模块内部。(a) 卷积块；(b) 整图注意力层；(c) 认字读序块；(d) 回头看图；(e) 定阅读顺序：第一代逐字往后接，v2 找整句总分最高的顺序。
+
+<img src="assets/v2/maps.png" width="100%" alt="Heat maps, boxes, reading order and look-back attention on one crop">
+
+一张 Read 裁图上的中间结果。(b)(c) 两代的字心热图；(d) 字框和阅读顺序；(e) 认某个字时回头看图的注意力，黑框是正在认的字。
+
+| | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---|---|---|---|
+| 卷积主干通道；块数 | 160 / 320 / 640; [2, 5, 7] | 108 / 216 / 432; [2, 3, 5] | 72 / 144 / 288; [2, 3, 5] | 48 / 96 / 192; [2, 3, 5] |
+| 卷积部分的归一化 | RMSNorm | BatchNorm | BatchNorm | BatchNorm |
+| 整图注意力（步长 16） | 3 × d=512, 8 heads | 3 × d=192, 3 heads | 2 × d=192, 3 heads | 2 × d=96, 2 heads |
+| 特征融合通道（步长 4 检测） | 192 | 104 | 72 | 48 |
+| 字特征 | 320-d (P4 128, P8 128) | 128-d (P4 72, P8 36) | 96-d (P4 48, P8 24) | 64-d (P4 32, P8 16) |
+| 认字与读序 | 6 × d=384, 6 heads | 4 × d=192, 3 heads | 3 × d=128, 2 heads | 2 × d=64, 2 heads |
+| 回头看图 | 6 层，d=256 | 2 层，d=128 | 1 层，d=64 | 无 |
+| 分类表 | 完整 | 完整 | 完整 | 低秩（80） |
+| 参数量 | 47,196,177 | 10,309,173 | 5,295,055 | 1,910,141 |
+
+## 例子
+
+<img src="assets/v2/qualitative.png" width="100%" alt="Crops that v1-small misreads and v2-nano reads">
+
+第一代 `small` 读错、`v2-nano` 读对的例子，从 623 道这样的题里挑选；反过来的有 290 道，总共 10,769 道。红色是读错的字，“_”是漏掉的字。裁图来自 JMangaBench_Hard（CC BY-NC-SA 4.0）。
+
+## 不足
+
+- 横排比竖排弱：Read 上，`v2-base` 横排 92.5%、竖排 96.3%，`v2-nano` 横排 77.5%、竖排 93.6%。
+- 非常密集、极度花体或被遮挡的文字仍会读错。
+- 只支持日文。
+- 不检测整页里的文字框，需要先用别的检测模型裁图。
+
+## 第一代模型
+
+第一代 `base`、`small`、`nano` 的仓库、文件和结果都没有变化。它们的速度、INT8 文件和技术报告见 [FIRST_SERIES_zh.md](FIRST_SERIES_zh.md)。
 
 ## 致谢
 
@@ -143,4 +178,4 @@ hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
 
 ## 许可
 
-代码与模型权重：Apache-2.0（[LICENSE](LICENSE)）。数据来源与署名：[base/NOTICE.md](base/NOTICE.md)、[small/NOTICE.md](small/NOTICE.md)、[nano/NOTICE.md](nano/NOTICE.md)。
+代码与模型权重采用 Apache-2.0（[LICENSE](LICENSE)）。数据来源与署名见各模型仓库的 `NOTICE.md`。图里的裁图来自 JMangaBench_Read 和 JMangaBench_Hard（CC BY-NC-SA 4.0）。

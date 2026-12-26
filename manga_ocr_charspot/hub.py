@@ -3,7 +3,7 @@
 Zero extra dependencies beyond the Python standard library; only the files that are needed get downloaded.
 
 On Hugging Face each model has its own repository (`hf_repo` in the manifest, file names under each file's `hf` entry).
-An explicit `repo_id`, or `source="modelscope"`, uses the combined layout with `base/`, `small/`, `nano/` subdirectories.
+An explicit `repo_id`, or `source="modelscope"`, uses the combined layout with one subdirectory per model (`base/`, ...).
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def _download_file(url: str, dst: Path, expected_sha256: str | None = None, quie
             return dst
         dst.unlink(missing_ok=True)
 
-    req = urllib.request.Request(url, headers={"User-Agent": "manga-ocr-charspot/2.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "manga-ocr-charspot/2.2"})
     fd, tmp_name = tempfile.mkstemp(prefix=dst.name + ".", suffix=".part", dir=str(dst.parent))
     os.close(fd)
     tmp = Path(tmp_name)

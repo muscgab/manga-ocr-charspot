@@ -1,8 +1,9 @@
-"""Unified manga-ocr-charspot package (charspot-base 44M / charspot-small 11M / charspot-nano 1.7M).
+"""Unified manga-ocr-charspot package: the v2 series (v2-base / v2-small / v2-tiny / v2-nano) and the first series
+(base / small / nano).
 
     from manga_ocr_charspot import MangaOcrCharspot
 
-    ocr = MangaOcrCharspot("base")                      # "base" | "small" | "nano"; default ONNX variant="fp32" (no cascade)
+    ocr = MangaOcrCharspot("v2-small")                  # see MODELS; default ONNX variant="fp32" (no cascade)
     ocr("crop.png")                                     # -> str
     ocr(["a.png", "b.png"])                             # -> list[str]
     ocr.read("crop.png")                                # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
@@ -15,10 +16,15 @@ from pathlib import Path
 
 from .hub import resolve_files
 
-__version__ = "2.1.0"
-__all__ = ["MangaOcrCharspot"]
+__version__ = "2.2.0"
+__all__ = ["MangaOcrCharspot", "MODELS"]
 
-_MODEL_TYPES = {"base": "v2", "small": "v1_small", "nano": "v1_nano"}
+# "v2" is the architecture name of the first charspot-base; the v2 model series is "charspot-v2".
+_MODEL_TYPES = {
+    "v2-base": "charspot-v2", "v2-small": "charspot-v2", "v2-tiny": "charspot-v2", "v2-nano": "charspot-v2",
+    "base": "v2", "small": "v1_small", "nano": "v1_nano",
+}
+MODELS = tuple(_MODEL_TYPES)
 
 
 def _auto_backend() -> str:
@@ -51,12 +57,15 @@ class MangaOcrCharspot:
     ):
         """
         Args:
-            model: "base" (44.15M, highest accuracy), "small" (10.96M, balanced CPU), or "nano" (1.70M, ultra-light).
-            backend: "auto" (PyTorch CUDA if available, else ONNX CPU), "onnx", or "cuda".
+            model: v2 series: "v2-base" (highest accuracy), "v2-small", "v2-tiny", "v2-nano" (smallest).
+                First series, unchanged: "base" (44.15M), "small" (10.96M), "nano" (1.70M). The default stays "base" so that
+                existing code keeps its results.
+            backend: "auto" (PyTorch CUDA if available, else ONNX CPU), "onnx", or "cuda" (PyTorch).
+                The v2 series also accepts device="cpu" or "mps" with backend="cuda"; it then runs in fp32.
             variant: ONNX weight variant when backend="onnx":
                 - "fp32"    : default lossless non-cascade FP32 (all platforms, 0 ScatterND)
-                - "fast"    : embedded 2x2 cascade FP32 for non-VNNI x86 CPU (base / small)
-                - "q8"      : MatMulNBits 8-bit non-cascade for ARM64 / Apple Silicon / VNNI x86
+                - "fast"    : FP32 cascade, reads a small image first (v2-base / v2-small / v2-tiny, base / small)
+                - "q8"      : MatMulNBits 8-bit non-cascade for ARM64 / Apple Silicon / VNNI x86 (first series)
                 - "q8_fast" : MatMulNBits 8-bit + 2x2 cascade for ARM64 / Apple Silicon (base / small)
                 - "gpu"     : NHWC FP32 for CUDA/GPU ONNX EP (nano only; base/small default fp32 is already NHWC)
             model_dir: optional local directory holding the model files (disables network downloads).
@@ -64,9 +73,11 @@ class MangaOcrCharspot:
             source: "hf" (Hugging Face, honours HF_ENDPOINT) or "modelscope".
             repo_id: optional repository in the combined layout (`base/`, `small/`, `nano/` subdirectories);
                 by default each model is fetched from its own repository.
-            threads: ONNX intra-op CPU thread count (defaults to 4 for nano, 8 for small/base).
+            threads: ONNX intra-op CPU thread count (defaults to 4 for nano / v2-tiny / v2-nano, 8 for the others).
             providers: optional ONNX Runtime execution providers list (defaults to ["CPUExecutionProvider"]).
         """
+        if model not in _MODEL_TYPES:
+            raise ValueError(f"unknown model {model!r}; available: {list(MODELS)}")
         self.model = model
         self.backend = _auto_backend() if backend == "auto" else backend
         self.variant = variant
@@ -88,7 +99,13 @@ class MangaOcrCharspot:
                 model_dir=model_dir, cache_dir=cache_dir, source=source,
                 repo_id=repo_id, revision=revision, quiet=quiet,
             )
-            if model == "base":
+            if _MODEL_TYPES[model] == "charspot-v2":
+                from .backends.charspot_v2 import CharspotV2Backend
+                self._b = CharspotV2Backend(
+                    files["safetensors"], files["config"], files["vocab"],
+                    device=device, precision=precision, **cuda_kwargs,
+                )
+            elif model == "base":
                 from .backends.cuda_v2 import CudaV2Backend
                 self._b = CudaV2Backend(
                     files["safetensors"], files["config"], files["vocab"],

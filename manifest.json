@@ -3,6 +3,182 @@
   "hf_repo": "muscgab/manga-ocr-charspot",
   "ms_repo": "muscgab/manga-ocr-charspot",
   "models": {
+    "v2-base": {
+      "hf_repo": "muscgab/manga-ocr-charspot-v2-base",
+      "default_onnx": "fp32",
+      "files": {
+        "config": {
+          "path": "v2-base/config.json",
+          "size": 1271,
+          "sha256": "dd4d7c65a4754b3398d74b9ceec1668fa8e115dafffc2c21ece3937dbac699bc",
+          "hf": {
+            "path": "config.json"
+          }
+        },
+        "vocab": {
+          "path": "v2-base/vocab.json",
+          "size": 62244,
+          "sha256": "9f72fc7852b1432bcb61b3b94b2e4cd8abef52b01e9051550a6a3070e2b314d5",
+          "hf": {
+            "path": "vocab.json"
+          }
+        },
+        "fp32": {
+          "path": "v2-base/model.onnx",
+          "size": 192947412,
+          "sha256": "08a3a99e3601c1ac424bb7c14e7f0b22b8a6afac6abdb5b92fde5c2caf2f10fd",
+          "hf": {
+            "path": "model.onnx"
+          }
+        },
+        "fast": {
+          "path": "v2-base/model_fast.onnx",
+          "size": 193062173,
+          "sha256": "c61c913a4ee3161552feb298c9ffa59b713de17c12c481d6fc9b01ca95240107",
+          "hf": {
+            "path": "model_fast.onnx"
+          }
+        },
+        "safetensors": {
+          "path": "v2-base/model.safetensors",
+          "size": 188815628,
+          "sha256": "21da51e6b4c1b41aea37ab7013e588e787133f65bd43c08765014252fd17730c",
+          "hf": {
+            "path": "model.safetensors"
+          }
+        }
+      }
+    },
+    "v2-small": {
+      "hf_repo": "muscgab/manga-ocr-charspot-v2-small",
+      "default_onnx": "fp32",
+      "files": {
+        "config": {
+          "path": "v2-small/config.json",
+          "size": 1268,
+          "sha256": "4ca8f94331e1f57d3d39299e4bab1a9c72b8c855599cf48ab057677a4818ab9d",
+          "hf": {
+            "path": "config.json"
+          }
+        },
+        "vocab": {
+          "path": "v2-small/vocab.json",
+          "size": 62244,
+          "sha256": "9f72fc7852b1432bcb61b3b94b2e4cd8abef52b01e9051550a6a3070e2b314d5",
+          "hf": {
+            "path": "vocab.json"
+          }
+        },
+        "fp32": {
+          "path": "v2-small/model.onnx",
+          "size": 41786764,
+          "sha256": "a59168f5c5eda42fb9b180788364d4c235c06e1a20880236ae97baf3edf02e0a",
+          "hf": {
+            "path": "model.onnx"
+          }
+        },
+        "fast": {
+          "path": "v2-small/model_fast.onnx",
+          "size": 41860935,
+          "sha256": "8b1c47c01ae7bdf3504f358a3e170b69bb1a7e2d93e7374391d7d71b8ac112c0",
+          "hf": {
+            "path": "model_fast.onnx"
+          }
+        },
+        "safetensors": {
+          "path": "v2-small/model.safetensors",
+          "size": 41331316,
+          "sha256": "f569179746140d19e38c7b2539258398731f29468f2ff7e8acd00e981fabfd48",
+          "hf": {
+            "path": "model.safetensors"
+          }
+        }
+      }
+    },
+    "v2-tiny": {
+      "hf_repo": "muscgab/manga-ocr-charspot-v2-tiny",
+      "default_onnx": "fp32",
+      "files": {
+        "config": {
+          "path": "v2-tiny/config.json",
+          "size": 1262,
+          "sha256": "211276fcdd7a2194de3ec1b46739bd6908f65a291f547c882592511d6c6808fd",
+          "hf": {
+            "path": "config.json"
+          }
+        },
+        "vocab": {
+          "path": "v2-tiny/vocab.json",
+          "size": 62244,
+          "sha256": "9f72fc7852b1432bcb61b3b94b2e4cd8abef52b01e9051550a6a3070e2b314d5",
+          "hf": {
+            "path": "vocab.json"
+          }
+        },
+        "fp32": {
+          "path": "v2-tiny/model.onnx",
+          "size": 21479159,
+          "sha256": "366a12f605fd2ac823c167f07349ec27267aff970247f85afcecc7b8f88c2c8e",
+          "hf": {
+            "path": "model.onnx"
+          }
+        },
+        "fast": {
+          "path": "v2-tiny/model_fast.onnx",
+          "size": 21543103,
+          "sha256": "e83c9da57fb56760771a24413393191ac7e9d19ed9a980c38a5e962dcb452b5c",
+          "hf": {
+            "path": "model_fast.onnx"
+          }
+        },
+        "safetensors": {
+          "path": "v2-tiny/model.safetensors",
+          "size": 21251380,
+          "sha256": "67f5913bbffbac18be6c2ac1a520db3d28e27f8e99d9e93f9fe702ffafeae652",
+          "hf": {
+            "path": "model.safetensors"
+          }
+        }
+      }
+    },
+    "v2-nano": {
+      "hf_repo": "muscgab/manga-ocr-charspot-v2-nano",
+      "default_onnx": "fp32",
+      "files": {
+        "config": {
+          "path": "v2-nano/config.json",
+          "size": 1232,
+          "sha256": "c9cfd51792df5216582ed7518d6a9fa6c4394e47102036eed2a5d2684c32427e",
+          "hf": {
+            "path": "config.json"
+          }
+        },
+        "vocab": {
+          "path": "v2-nano/vocab.json",
+          "size": 62244,
+          "sha256": "9f72fc7852b1432bcb61b3b94b2e4cd8abef52b01e9051550a6a3070e2b314d5",
+          "hf": {
+            "path": "vocab.json"
+          }
+        },
+        "fp32": {
+          "path": "v2-nano/model.onnx",
+          "size": 7821230,
+          "sha256": "32517d96e431a46f666a9ce57a7f183ebf3bbdd6f6f78eda414db06a32b7e3e8",
+          "hf": {
+            "path": "model.onnx"
+          }
+        },
+        "safetensors": {
+          "path": "v2-nano/model.safetensors",
+          "size": 7694820,
+          "sha256": "3b6f68bcf8403303b501ec1fc686e96991a98f41cbe326c22f0cecd480fa49dd",
+          "hf": {
+            "path": "model.safetensors"
+          }
+        }
+      }
+    },
     "base": {
       "hf_repo": "muscgab/manga-ocr-charspot-base",
       "default_onnx": "fp32",

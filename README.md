@@ -1,141 +1,160 @@
 # manga-ocr-charspot
 
-English | [中文](README_zh.md) · Hugging Face: [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base), [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small), [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano), [collection](https://huggingface.co/collections/muscgab/manga-ocr-charspot-6b2db961fcb7fc2add6020ba) · [Technical Report (`nano` / v1)](nano/TECHNICAL_REPORT.md)
+English | [中文](README_zh.md) · Hugging Face: [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) · [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) · [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) · [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) · [First series](FIRST_SERIES.md)
 
-OCR for Japanese manga text boxes by character detection. Each model detects every character in a cropped text box, classifies it, and puts the characters in reading order with a learned ordering head; there is no text decoder. Besides the text, it returns a box and a score for each character.
+OCR for Japanese manga text boxes. CharSpot finds every character in a cropped text box, classifies it, and predicts the reading order. There is no text decoder. Besides the text, it returns a box and a score for each character.
 
-This repository holds the unified `manga-ocr-charspot` package, model definitions, and documentation for three tiers: `base` (44.2M), `small` (11.0M), and `nano` (1.7M). Weights are on Hugging Face, one repository per model: [manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base), [manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small), and [manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano).
+<img src="assets/v2/pareto.png" width="100%" alt="Exact match against parameter count on Read and Hard">
 
-<img src="small/samples/char_boxes.png" width="100%">
+## Models
 
-Example outputs on three Read v1.3 boxes (`small`): character boxes (red) and reading order (blue). Crops are from [JMangaBench_Read](https://github.com/muscgab/JMangaBench_Read) (CC BY-NC-SA 4.0).
+| Model | Params | Read EM % | Hard EM % | ms per crop, M1 Pro | Default ONNX | Suited to |
+|---|---:|---:|---:|---:|---:|---|
+| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 95.99 | 92.95 | 36.0 (fast) / 89.4 | 192.9 MB | Highest accuracy |
+| [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) | 10.3M | 95.21 | 90.97 | 11.0 (fast) / 28.5 | 41.8 MB | General use |
+| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 94.70 | 90.07 | 7.4 (fast) / 16.3 | 21.5 MB | Fast reading on CPU |
+| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 92.40 | 86.28 | 9.2 | 7.8 MB | Smallest files |
 
-## Benchmarks
-
-| | `base` | `small` | `nano` |
-|---|---|---|---|
-| Parameters | 44.2M | 11.0M | 1.7M |
-| Default FP32 ONNX | 176.9 MB | 44.0 MB | 6.9 MB |
-| Read v1.3.3 Composite ↑ | **98.42** | 97.17 | 95.75 |
-| Read v1.3.3 CER % ↓ | **0.95** | 1.37 | 2.14 |
-| Read v1.3.3 EM % ↑ | **94.84** | 92.37 | 89.40 |
-| EM printed / non-printed % ↑ | **96.97** / **88.28** | 96.49 / 79.71 | 95.59 / 70.35 |
-| EM horizontal % ↑ (439 boxes) | **87.70** | 75.40 | 65.83 |
-| JMB-Hard v1.1 Score ↑ | **96.23** | 90.30 | 85.33 |
-| JMB-Hard v1.1 CER % ↓ | **4.36** | 11.01 | 17.47 |
-| JMB-Hard v1.1 EM % ↑ | **89.56** | 75.17 | 66.04 |
-| CPU (M1 Pro, default fp32, 8T / 4T) ↓ | 75.4 / — ms | 24.7 / 26.4 ms | 6.96 / **6.54** ms |
-| CPU (Xeon 6148, default fp32, 8T) ↓ | 68.1 ms | 21.9 ms | **6.29** ms |
-| GPU (RTX 2080 Ti, PyTorch) per image ↓ | **3.70** ms | 7.2 ms | 5.2 ms |
-| GPU (RTX 2080 Ti, ONNX CUDA EP) ↓ | 15.2 ms | 10.7 ms | **9.3** ms |
-
-`base` is the most accurate model, especially on handwriting, sound effects, and horizontal text. `small` balances speed and accuracy on CPU. `nano` is the smallest and fastest model, mainly suited for printed text and lightweight environments.
-
-- **Accuracy**: [JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read) (7,789 boxes) and JMangaBench_Hard v1.1 (2,980 boxes), official `eval/score.py` (RIN v1.2). Read v1.2 (3,142 boxes, part of v1.3) served as the development set. Scores above are from each tier's default FP32 ONNX (`heat_threshold=0.15` for `base`, `0.30` for `small` and `nano`).
-- **ONNX speed**: interleaved 100-crop Read sample, mean ms per crop, excluding PIL resize, `session.force_spinning_stop=1` (M1 Pro ORT 1.23.2, Xeon Gold 6148 non-VNNI ORT 1.31.0, RTX 2080 Ti ORT 1.23.2 CUDA EP). `nano` uses 196 input cells (`9.3 ms` on ONNX CUDA EP uses `model_gpu.onnx`; the default FP32 ONNX is `26.4 ms`); `base` and `small` use 256 cells.
-- **PyTorch GPU speed**: RTX 2080 Ti with the Read leaderboard protocol (`base`: Triton fused fp16 + CUDA graphs, per-page p50 23.1 ms, offline `B=1024` 677 img/s; `small`: fp32 CUDA graphs, 274 img/s; `nano`: fp16 CUDA graphs, 633 img/s).
-- **Additional benchmarks**: Manga109-s (123,014 boxes) and comparison against decoder-based OCR models for `small` and `nano` are recorded in [small/README.md](small/README.md) and [nano/README.md](nano/README.md).
+EM (exact match) is the share of boxes read without a single error. Read holds everyday manga text; Hard holds sound effects, handwriting, and decorative lettering.
 
 ## Usage
 
-Install the Python package (no weights bundled; the needed files are downloaded on first use with SHA-256 verification and cached under `~/.cache/manga-ocr-charspot`):
-
 ```bash
-pip install "git+https://github.com/muscgab/manga-ocr-charspot[cpu]"   # ONNX Runtime (CPU)
-# "[cuda]" for PyTorch GPU; "[triton]" for Triton-fused base GPU backend on Linux
+# [cpu]: ONNX Runtime. [cuda]: PyTorch on an NVIDIA GPU.
+pip install "manga-ocr-charspot[cpu] @ git+https://github.com/muscgab/manga-ocr-charspot"
+manga-ocr-charspot --model v2-small crop.png
 ```
 
 ```python
 from manga_ocr_charspot import MangaOcrCharspot
 
-ocr = MangaOcrCharspot("base")                      # "base" | "small" | "nano"; default ONNX variant is "fp32"
-ocr("crop.png")                                     # -> str
-ocr(["a.png", "b.png"])                             # -> list[str]
-ocr.read("crop.png")                                # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
+ocr = MangaOcrCharspot("v2-small")   # PyTorch if CUDA is available, otherwise ONNX Runtime on CPU
+ocr("crop.png")                # -> str
+ocr(["a.png", "b.png"])        # -> list[str]
+ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
 
-# Optional ONNX variants (explicitly selected):
-ocr_arm = MangaOcrCharspot("base", backend="onnx", variant="q8_fast")   # ARM64 / Apple Silicon
-ocr_x86 = MangaOcrCharspot("base", backend="onnx", variant="fast")      # non-VNNI x86 CPU
+# Faster on CPU
+MangaOcrCharspot("v2-small", backend="onnx", variant="fast")
+
+# NVIDIA GPU through ONNX Runtime (needs onnxruntime-gpu)
+MangaOcrCharspot("v2-small", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
 ```
 
-Command line:
+The input is a crop of one text box, not a whole page. The first call downloads the files it needs and checks their SHA-256.
 
-```bash
-manga-ocr-charspot --model base crop.png
-manga-ocr-charspot --model small --variant q8_fast --chars crop.png
-manga-ocr-charspot --model base --variant q8 --download-only
-```
+`chars` is in reading order, and `box` is in pixels of the input image. Without a model name, the package still loads the first `base`, so existing code keeps its results.
 
-## Weight Files & Which Variant to Use
+## Benchmarks
 
-Each model has its own Hugging Face repository: [manga-ocr-charspot-base](https://huggingface.co/muscgab/manga-ocr-charspot-base), [manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small), [manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano). The Python package downloads only the files it needs; to fetch a single file yourself, use `hf download` or a direct URL (`https://huggingface.co/muscgab/manga-ocr-charspot-<model>/resolve/main/<file>`). Exact sizes and SHA-256 checksums are in [manifest.json](manifest.json).
+<img src="assets/v2/bars.png" width="100%" alt="Exact match of the first series and v2 on Read and Hard">
 
-```bash
-hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
-```
+`v2-nano` (1.9M) matches the first `small` (11.0M) on Read, within 0.03 points, and is 11.1 points higher on Hard. `v2-tiny` (5.3M) is level with the first `base` (44.2M): 0.14 points lower on Read, 0.51 higher on Hard.
 
-Recommended choice by platform:
+| Model | Params | Read EM % ↑ | Read CER % ↓ | Hard EM % ↑ | Hard CER % ↓ |
+|---|---:|---:|---:|---:|---:|
+| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **95.99** | **0.55** | **92.95** | **2.77** |
+| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.21** | **0.70** | **90.97** | **3.47** |
+| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **94.70** | **0.77** | **90.07** | **3.91** |
+| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **92.40** | **1.10** | **86.28** | **5.64** |
+| [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base) (first series) | 44.2M | 94.84 | 0.95 | 89.56 | 4.36 |
+| [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small) (first series) | 11.0M | 92.37 | 1.37 | 75.17 | 11.01 |
+| [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano) (first series) | 1.7M | 89.40 | 2.14 | 66.04 | 17.47 |
+| ns3-98k | 131M | 95.99 | 0.73 | 92.42 | 3.09 |
+| Hayai v2.7 Supernova (auto) | 158M | 95.63 | 0.81 | 91.28 | 3.34 |
+| manga-ocr-base-CPT-flex | 111M | 91.71 | 1.50 | 75.64 | 10.76 |
+| PaddleOCR-VL-1.6 manga LoRA v6 | 959M | 89.33 | 2.02 | 79.90 | 8.75 |
+| PaddleOCR-VL-1.6 manga LoRA v8_preview | 906M | — | — | 86.21 | 6.03 |
+| PaddleOCR-VL-For-Manga | 959M | 87.91 | 1.99 | — | — |
+| mangaOCR | 111M | 78.52 | 4.81 | 31.41 | 48.16 |
 
-- **Default / general CPU**: the default FP32 ONNX without cascade (`model.onnx` for `base`, `model_fp32.onnx` for `small` and `nano`). Pick `base` for accuracy, `small` for balanced CPU speed, `nano` for minimal latency and printed text.
-- **Apple Silicon / ARM64 CPU**: `model_q8_fast.onnx` (`base`, `small`) for lowest latency; `model_q8.onnx` to keep non-cascade accuracy, and for `nano`.
-- **x86 CPU without VNNI**: `model_fast.onnx` (`base`, `small`) or `model_fp32.onnx` (`nano`); avoid `q8` on non-VNNI x86.
-- **NVIDIA GPU**: `model.safetensors` with the PyTorch CUDA backend is fastest; for ONNX Runtime CUDA EP, use the default FP32 ONNX (`base`, `small`) or `model_gpu.onnx` (`nano`). Avoid `*_fast` on GPU.
+- Benchmarks: [JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read) (7,789 boxes) and [JMangaBench_Hard v1.1](https://github.com/muscgab/JMangaBench_Hard) (2,980 boxes), official `eval/score.py` (RIN v1.2). EM is the share of boxes read without any error, CER the character error rate. Scores from different benchmark versions are not comparable.
+- Conflict of interest: both benchmarks and these models come from the same author. Scores of other models are taken from the public leaderboards of the two benchmarks and refer to the weights tested there; newer weights may score higher. Hayai v2.7 is the exception: the leaderboards list its earlier weights, so we measured the current ones (uploaded 2026-11-22) on 2026-12-26 with its official code, `max_patches="auto"`, fp16. "—" means not measured.
+- Development set: Read v1.2 (3,142 boxes, nearly all of them part of v1.3.3) and a fixed subset of 500 Hard boxes were used to stop training and pick checkpoints, so results on those boxes are slightly optimistic. The 4,660 boxes added in v1.3 were not used for selection; EM on them: v2-base 96.20, v2-small 95.32, v2-tiny 94.81, v2-nano 92.49.
+- Training data and benchmarks: training crops of 8 or more characters whose text equals a Read label were removed. There was no page-level image de-duplication, so a small overlap of pages cannot be excluded.
 
-Every single-file ONNX graph takes `img [1, 3, H, W]` (float32, raw 0–255 RGB, H and W multiples of 16) and returns `boxes [N, 4]`, `scores [N]`, `ids [N]`, `order [N]`, without `ScatterND` or asymmetric `Pad` nodes.
+### Detailed scores
 
-| Model | File | Size | Purpose | M1 Pro (mean / p50) | Xeon 6148 non-VNNI (mean / p50) | 2080 Ti ONNX CUDA | Read EM / Hard EM |
-|---|---|---:|---|---|---|---|---|
-| `base` | `model.onnx` | 176.9 MB | Default FP32 (no cascade) | 75.4 / 74.6 ms (8T) | 68.1 / 66.9 ms (8T) | 15.2 ms | 94.84% / 89.56% |
-| `base` | `model_fast.onnx` | 177.2 MB | FP32 + 2×2 cascade (x86 CPU) | 41.7 / 29.3 ms (8T) | 45.3 / 30.8 ms (8T) | 22.1 ms | 94.88% / 89.06% |
-| `base` | `model_q8.onnx` | 49.5 MB | 8-bit `MatMulNBits` (ARM64) | 56.2 / 55.2 ms (8T) | 107.4 ms | — | 94.84% / 89.60% |
-| `base` | `model_q8_fast.onnx` | 49.8 MB | 8-bit + 2×2 cascade (ARM64) | 31.5 / 21.7 ms (8T) | 61.5 ms | — | 94.84% / 89.06% |
-| `base` | `model.safetensors` | 176.6 MB | PyTorch FP32 (folded) | — | — | — | 94.85% / 89.60% |
-| `small` | `model_fp32.onnx` | 44.0 MB | Default FP32 (NHWC, no cascade) | 24.7 / 20.2 ms (8T) | 21.9 / 21.8 ms (8T) | 10.7 ms | 92.37% / 75.17% |
-| `small` | `model_fast.onnx` | 44.1 MB | FP32 + 2×2 cascade (NCHW, x86 CPU) | — | 18.3 / 9.5 ms (8T) | — | 92.76% / 76.21% |
-| `small` | `model_q8.onnx` | 13.0 MB | 8-bit `MatMulNBits` (ARM64) | 19.8 / 19.6 ms (4T) | 36.1 ms | — | 92.30% / 75.00% |
-| `small` | `model_q8_fast.onnx` | 13.1 MB | 8-bit + 2×2 cascade (ARM64) | 14.1 / 7.4 ms (8T) | 30.2 ms | — | 92.76% / 76.14% |
-| `small` | `model.safetensors` | 43.9 MB | PyTorch FP32 | — | — | — | 92.37% / 75.17% |
-| `nano` | `model_fp32.onnx` | 6.9 MB | Default FP32 (NCHW, CPU) | 6.54 / 6.58 ms (4T) | 6.29 / 6.42 ms (8T) | 26.4 ms | 89.40% / 66.04% |
-| `nano` | `model_gpu.onnx` | 6.9 MB | FP32 (NHWC, ONNX CUDA EP) | 6.28 / 5.99 ms (4T) | 8.39 ms | 9.3 ms | 89.40% / 66.04% |
-| `nano` | `model_q8.onnx` | 2.2 MB | 8-bit `MatMulNBits` (ARM64) | 5.74 / 5.59 ms (4T) | 12.9 ms | — | 89.27% / 65.94% |
-| `nano` | `model.safetensors` | 6.8 MB | PyTorch FP32 | — | — | — | 89.40% / 66.04% |
+| | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---:|---:|---:|---:|
+| Read Composite ↑ | 98.82 | 98.62 | 98.44 | 97.61 |
+| Read EM, printed (5,877) % ↑ | 97.67 | 97.23 | 97.24 | 96.39 |
+| Read EM, non-printed (1,912) % ↑ | 90.85 | 89.02 | 86.87 | 80.13 |
+| Read EM, vertical (7,158) % ↑ | 96.31 | 95.79 | 95.38 | 93.57 |
+| Read EM, horizontal (439) % ↑ | 92.48 | 88.15 | 86.79 | 77.45 |
+| Hard Score ↑ | 97.50 | 96.79 | 96.51 | 95.08 |
 
-Notes:
+<img src="assets/v2/subsets.png" width="100%" alt="Exact match by subset, first series and v2 at the same size">
 
-- `q8` models use ONNX Runtime's `MatMulNBits` (requires `onnxruntime>=1.18`). They speed up ARM64 CPUs, but run slower on older x86 CPUs without VNNI; consumer x86 CPUs with AVX-VNNI / AVX-512 VNNI have not been benchmarked.
-- `*_fast.onnx` models embed a 2×2 downsampled first pass inside an `If` branch and re-run at full resolution when character confidence is low or heatmap peaks remain uncovered. On GPU they run slower than non-cascade models. On `small`, the 2×2 pass improves Read and Hard accuracy on large characters; on `base`, it reduces Hard EM by 0.54 points; on `nano` (196 cells), more than half of crops trigger a re-run so no cascade variant is provided.
-- Embedded `If` cascades have been tested on macOS/Linux ORT CPU and CUDA EP; DirectML, CoreML, mobile, and WebAssembly runtimes have not been tested.
-- On M1 Pro, `nano` runs fastest at 4 threads (8 threads adds synchronization overhead).
+## Speed
 
-## How It Works & Architecture
+| ms per crop ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast | RTX 2080 Ti, ONNX | RTX 2080 Ti, PyTorch |
+|---|---:|---:|---:|---:|---:|---:|
+| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 | 15.5 | 34.4 |
+| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 | 14.5 | 22.9 |
+| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 | 13.4 | 19.3 |
+| `v2-nano` | 9.2 | — | 10.0 | — | 12.0 | 16.3 |
 
-<p align="center"><img src="nano/samples/pipeline.png" width="70%"></p>
+Mean over 100 crops (72 from Read, 28 from Hard), one crop at a time, without image resizing, 4 CPU threads. M1 Pro: ONNX Runtime 1.23.2. Xeon Gold 6148: 1.31.0. RTX 2080 Ti: ONNX Runtime 1.23.2 (CUDA) and PyTorch 2.5.1 (fp16).
 
-Pipeline overview (shown for `nano` at stride 8; vector version in [nano/samples/pipeline.pdf](nano/samples/pipeline.pdf)): a dense backbone + stride-16 attention encoder produces a character-centre heatmap, box offsets, a furigana flag, and character embeddings; peaks above threshold are decoded and filtered by NMS and furigana removal; a lightweight transformer over the detected characters classifies each character and predicts pairwise next-character and start/end scores for a greedy reading-order chain.
+`fast` reads a reduced image first and the full image only when it is unsure. It is 1.8–2.6 times as fast as the default file, and its exact match on the two benchmarks stays within 0.34 points. It is meant for CPUs; use the default file on a GPU.
 
-| | `nano` (v1) | `small` (v1) | `base` (v2 / S2) |
-|---|---|---|---|
-| Input budget (16×16 cells) | ≤ 196 | ≤ 256 | ≤ 256 |
-| CNN backbone channels / blocks | 48 / 96 / 192; [2, 3, 5] | 108 / 216 / 432; [2, 3, 5] | 160 / 320 / 640; [2, 3, 7] (ChanRMSNorm, stage-3 ConvSwiGLU) |
-| Stride-16 encoder | 1 layer, d=192, 3 heads | 2 layers, d=432, 6 heads, QK-Norm | 3 layers, d=512, 8 heads, 2D RoPE, QK-RMSNorm, SwiGLU 1280, 1×7/7×1 cross conv |
-| Neck & detection stride | P16→P8 merge; stride 8 | P16→P8 merge; stride 8 | P16→P8→P4 (folded 7×7 RepLK DWConv, c=192); stride 4 |
-| Character embedding | 64-d (P8, 4-point sample) | 144-d (P8, 4-point sample) | Dual-scale P4 (128-d, 4×4) + P8 (64-d, 2×2) → 320-d |
-| Tail (classification & order) | 2 layers, d=64, 4 heads | 4 layers, d=192, 12 heads | 6 layers, d=384, 6 heads, SwiGLU 1024, 2D geometric bias |
-| Output classes & decode threshold | 6,830; `heat > 0.30` | 6,830; `heat > 0.30` | 6,831 (incl. `rej_id=6830`, filtered in-graph); `heat > 0.15` |
-| Parameters (folded) | 1,703,263 | 10,960,137 | 44,153,422 |
+On an RTX 2080 Ti, ONNX Runtime CUDA is 1.4–2.2 times as fast as the PyTorch backend. v2 does not have the Triton kernels of the first `base` yet, so the first `base` is still faster for single crops (3.7 ms with the method in [its documentation](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES.md)).
 
-## Technical Reports & Detailed Docs
+## Files
 
-- **Technical report (`nano` / v1 design, ablations, training, error analysis)**: [nano/TECHNICAL_REPORT.md](nano/TECHNICAL_REPORT.md) | [中文](nano/TECHNICAL_REPORT_zh.md)
-- **Standalone model docs & Manga109-s results**: [small/README.md](small/README.md) ([中文](small/README_zh.md)) · [nano/README.md](nano/README.md) ([中文](nano/README_zh.md))
+Each model has its own Hugging Face repository. The table lists the size of each file and its own exact match on Read / Hard.
 
-## Compatibility
+| File | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---:|---:|---:|---:|
+| `model.onnx` | 192.9 MB<br>95.99 / 92.92 | 41.8 MB<br>95.21 / 90.97 | 21.5 MB<br>94.72 / 90.03 | 7.8 MB<br>92.41 / 86.34 |
+| `model_fast.onnx` | 193.1 MB<br>96.06 / 93.02 | 41.9 MB<br>95.25 / 90.94 | 21.5 MB<br>94.57 / 90.37 | — |
+| `model.safetensors` | 188.8 MB<br>95.99 / 92.95 | 41.3 MB<br>95.21 / 90.97 | 21.3 MB<br>94.70 / 90.07 | 7.7 MB<br>92.40 / 86.28 |
 
-In the `small` and `nano` Hugging Face repositories, the original `model.onnx`, `model.safetensors`, `config.json`, and standalone Python packages are unchanged; `model_fp32.onnx` and the other variants were added next to them. The `small/` and `nano/` subdirectories in this GitHub repository also keep the original packages. The combined Hugging Face repository used by package version 2.0.0 has been removed, so 2.0.0 can no longer download models; upgrade to 2.1.0 or later.
+All ONNX files share one interface. Input: `img [1, 3, H, W]`, float32, RGB, 0–255, height and width multiples of 16. Outputs: `boxes [N, 4]`, `scores [N]`, `ids [N]`, `order [N]`. Joining the vocabulary entries of `ids` along `order` gives the text. A separate `゛` or `゜` follows its character and has the same box. Resizing and padding are in `core.preprocess` of the package.
+
+## How it works
+
+<img src="assets/v2/arch_overview.png" width="100%" alt="Network overview of v1-small and v2-small">
+
+Changes in v2:
+
+- **Look-back attention.** While classifying a character, the model attends again to the features around it and to the whole image. `v2-base` does this in every layer, `v2-small` in the first two, `v2-tiny` in the first, `v2-nano` in none.
+- **Reading order over the whole line.** The first series links characters one at a time and cannot undo a wrong link. v2 searches for the order with the highest total score.
+- **Separate voicing marks.** Kana without a standard voiced form, such as `あ゛` and `ん゛`, are followed by a separate `゛`.
+- **Finer detection.** All four models detect characters at stride 4; the first `small` and `nano` use stride 8.
+
+The first `base` already had stride-4 detection and most of the shaded modules. The first three items are new in v2.
+
+<img src="assets/v2/arch_blocks.png" width="100%" alt="Building blocks of the first series and v2">
+
+<img src="assets/v2/maps.png" width="100%" alt="Heat maps, boxes, reading order and look-back attention on one crop">
+
+| | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
+|---|---|---|---|---|
+| CNN backbone channels; blocks | 160 / 320 / 640; [2, 5, 7] | 108 / 216 / 432; [2, 3, 5] | 72 / 144 / 288; [2, 3, 5] | 48 / 96 / 192; [2, 3, 5] |
+| Normalization in the CNN | RMSNorm | BatchNorm | BatchNorm | BatchNorm |
+| Whole-image attention (stride 16) | 3 × d=512, 8 heads | 3 × d=192, 3 heads | 2 × d=192, 3 heads | 2 × d=96, 2 heads |
+| Neck channels (detection at stride 4) | 192 | 104 | 72 | 48 |
+| Character embedding | 320-d (P4 128, P8 128) | 128-d (P4 72, P8 36) | 96-d (P4 48, P8 24) | 64-d (P4 32, P8 16) |
+| Tail: classification and order | 6 × d=384, 6 heads | 4 × d=192, 3 heads | 3 × d=128, 2 heads | 2 × d=64, 2 heads |
+| Look-back attention | 6 layers, d=256 | 2 layers, d=128 | 1 layer, d=64 | none |
+| Classifier | full | full | full | low rank (80) |
+| Parameters | 47,196,177 | 10,309,173 | 5,295,055 | 1,910,141 |
+
+## Examples
+
+<img src="assets/v2/qualitative.png" width="100%" alt="Crops that v1-small misreads and v2-nano reads">
 
 ## Limitations
 
-`small` and `nano` are weaker than decoder-based OCR on rough handwriting and horizontal text. `base` closes most of that gap on JMB-Hard and horizontal text, though very dense or heavily stylized crops remain harder than standard dialogue.
+- Horizontal text is weaker than vertical text. On Read, `v2-base` has 92.5% on horizontal and 96.3% on vertical boxes; `v2-nano` has 77.5% and 93.6%.
+- Very dense, heavily stylized, or occluded text is still misread.
+- Japanese only.
+- The models do not find text boxes on a page. Crop them with a detector first.
+
+## First series
+
+The repositories, files, and results of the first `base`, `small`, and `nano` are unchanged. Their speed, INT8 files, and technical report are in [FIRST_SERIES.md](FIRST_SERIES.md).
 
 ## Acknowledgements
 
@@ -143,4 +162,4 @@ This work builds on [PageNet](https://arxiv.org/abs/2207.14807) (weakly supervis
 
 ## License
 
-Code and model weights: Apache-2.0 ([LICENSE](LICENSE)). Data sources and attribution: [base/NOTICE.md](base/NOTICE.md), [small/NOTICE.md](small/NOTICE.md), [nano/NOTICE.md](nano/NOTICE.md).
+Code and model weights are licensed under Apache-2.0 ([LICENSE](LICENSE)). Data sources and attribution are in the `NOTICE.md` of each model repository. Crops shown in the figures are from JMangaBench_Read and JMangaBench_Hard (CC BY-NC-SA 4.0).

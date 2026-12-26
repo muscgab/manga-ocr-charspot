@@ -1,8 +1,9 @@
-"""Unified ONNX Runtime backend for charspot-base, charspot-small, and charspot-nano.
+"""Unified ONNX Runtime backend for all charspot models.
 
-All three models share the exact single-file ONNX I/O contract (0 ScatterND, 0 Pad):
+All models share the exact single-file ONNX I/O contract (0 ScatterND, 0 Pad):
     input : img [1, 3, H, W] float32 (raw 0..255 RGB, H/W multiples of 16)
-    output: boxes [N, 4], scores [N], ids [N] (REJ already filtered for base), order [N]
+    output: boxes [N, 4], scores [N], ids [N] (REJ already filtered), order [N]
+The v2 series returns a separate ゛ / ゜ as its own entry right after its character, with the same box; `core.result` merges it.
 """
 from __future__ import annotations
 
@@ -30,9 +31,10 @@ class OnnxBackend:
         self.budget = int(cfg["input"]["budget_cells"])
         self.out_str = core.load_vocab(vocab_path, int(cfg["n_cls"]))
         self.rej_id = cfg.get("rej_id")
+        self.mark_ids = tuple(cfg.get("mark_ids", ()))
 
         # nano (1.7M) regresses at 8 threads due to threadpool sync overhead; default to 4T for nano, 8T for small/base
-        default_t = 4 if (model_type or cfg.get("model_type")) == "v1_nano" else 8
+        default_t = 4 if (model_type or cfg.get("model_type")) == "v1_nano" else int(cfg.get("default_threads", 8))
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads or min(default_t, os.cpu_count() or 1)
         so.inter_op_num_threads = 1
@@ -46,7 +48,8 @@ class OnnxBackend:
         boxes, scores, ids, order = self.sess.run(None, {"img": x[None].astype(np.float32)})
         if not len(order):
             return {"text": "", "chars": []}
-        return core.result(order.tolist(), ids, boxes, scores, f, self.out_str, rej_id=self.rej_id)
+        return core.result(order.tolist(), ids, boxes, scores, f, self.out_str, rej_id=self.rej_id,
+                           mark_ids=self.mark_ids)
 
     def read_many(self, imgs: list) -> list[dict]:
         return [self.read_one(im) for im in imgs]

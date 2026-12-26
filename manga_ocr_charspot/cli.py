@@ -5,14 +5,14 @@ import argparse
 import json
 import sys
 
-from . import MangaOcrCharspot
+from . import MODELS, MangaOcrCharspot
 from .hub import resolve_files
 
 
 def main(argv: list[str] | None = None):
-    ap = argparse.ArgumentParser(prog="manga-ocr-charspot", description="Japanese manga text-box OCR (base / small / nano)")
+    ap = argparse.ArgumentParser(prog="manga-ocr-charspot", description="Japanese manga text-box OCR")
     ap.add_argument("images", nargs="*", help="image file paths to read")
-    ap.add_argument("--model", "-m", default="base", choices=["base", "small", "nano"], help="model tier (default: base)")
+    ap.add_argument("--model", "-m", default="base", choices=MODELS, help="model (default: base, the first series)")
     ap.add_argument("--backend", "-b", default="auto", choices=["auto", "onnx", "cuda"], help="inference backend")
     ap.add_argument("--variant", "-v", default="fp32", help="ONNX variant: fp32 (default), fast, q8, q8_fast, gpu")
     ap.add_argument("--model-dir", default=None, help="local directory with weights (skip download)")
