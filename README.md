@@ -10,10 +10,10 @@ OCR for Japanese manga text boxes. CharSpot finds every character in a cropped t
 
 | Model | Params | Read EM % | Hard EM % | ms per crop, M1 Pro | Default ONNX | Suited to |
 |---|---:|---:|---:|---:|---:|---|
-| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 95.99 | 92.92 | 36.0 (fast) / 89.4 | 192.9 MB | Highest accuracy |
-| [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) | 10.3M | 95.21 | 90.97 | 11.0 (fast) / 28.5 | 41.8 MB | General use |
-| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 94.72 | 90.03 | 7.4 (fast) / 16.3 | 21.5 MB | Fast reading on CPU |
-| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 92.41 | 86.34 | 9.2 | 7.8 MB | Smallest files |
+| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 96.69 | 93.77 | 36.0 (fast) / 89.4 | 192.9 MB | Highest accuracy |
+| [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) | 10.3M | 95.88 | 91.83 | 11.0 (fast) / 28.5 | 41.8 MB | General use |
+| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 95.40 | 90.81 | 7.4 (fast) / 16.3 | 21.5 MB | Fast reading on CPU |
+| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 93.09 | 87.14 | 9.2 | 7.8 MB | Smallest files |
 
 EM (exact match) is the share of boxes read without a single error. Read holds everyday manga text; Hard holds sound effects, handwriting, and decorative lettering.
 
@@ -48,40 +48,40 @@ The input is a crop of one text box, not a whole page. The first call downloads 
 
 <img src="assets/v2/bars.png" width="100%" alt="Exact match of the first series and v2 on Read and Hard">
 
-`v2-nano` (1.9M) matches the first `small` (11.0M) on Read, within 0.04 points, and is 11.2 points higher on Hard. `v2-tiny` (5.3M) is level with the first `base` (44.2M): 0.12 points lower on Read, 0.47 higher on Hard.
+`v2-nano` (1.9M) matches the first `small` (11.0M) on Read, within 0.08 points, and is 11.4 points higher on Hard. `v2-tiny` (5.3M) is level with the first `base` (44.2M): 0.04 points lower on Read, 0.58 higher on Hard.
 
 | Model | Params | Read EM % ↑ | Read CER % ↓ | Hard EM % ↑ | Hard CER % ↓ |
 |---|---:|---:|---:|---:|---:|
-| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **95.99** | **0.55** | **92.92** | **2.77** |
-| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.21** | **0.70** | **90.97** | **3.49** |
-| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **94.72** | **0.77** | **90.03** | **3.90** |
-| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **92.41** | **1.10** | **86.34** | **5.63** |
-| [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base) (first series) | 44.2M | 94.84 | 0.95 | 89.56 | 4.36 |
-| [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small) (first series) | 11.0M | 92.37 | 1.37 | 75.17 | 11.01 |
-| [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano) (first series) | 1.7M | 89.40 | 2.14 | 66.04 | 17.47 |
-| ns3-98k | 131M | 95.99 | 0.73 | 92.42 | 3.09 |
-| Hayai v2.7 Supernova (auto) | 158M | 95.63 | 0.81 | 91.28 | 3.34 |
-| manga-ocr-base-CPT-flex | 111M | 91.71 | 1.50 | 75.64 | 10.76 |
-| PaddleOCR-VL-1.6 manga LoRA v6 | 959M | 89.33 | 2.02 | 79.90 | 8.75 |
-| PaddleOCR-VL-1.6 manga LoRA v8_preview | 906M | — | — | 86.21 | 6.03 |
-| PaddleOCR-VL-For-Manga | 959M | 87.91 | 1.99 | — | — |
-| mangaOCR | 111M | 78.52 | 4.81 | 31.41 | 48.16 |
+| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **96.69** | **0.45** | **93.77** | **2.42** |
+| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.88** | **0.60** | **91.83** | **3.13** |
+| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **95.40** | **0.68** | **90.81** | **3.55** |
+| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **93.09** | **0.99** | **87.14** | **5.28** |
+| [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base) (first series) | 44.2M | 95.44 | 0.84 | 90.23 | 4.05 |
+| [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small) (first series) | 11.0M | 93.01 | 1.28 | 75.77 | 10.68 |
+| [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano) (first series) | 1.7M | 90.10 | 2.01 | 66.59 | 17.15 |
+| ns3-98k | 131M | 96.58 | 0.65 | 93.16 | 2.78 |
+| Hayai v2.7 Supernova (auto) | 158M | 96.20 | 0.73 | 91.90 | 3.10 |
+| manga-ocr-base-CPT-flex | 111M | 92.21 | 1.44 | 76.45 | 10.39 |
+| PaddleOCR-VL-1.6 manga LoRA v6 | 959M | 90.06 | 1.93 | 80.40 | 8.56 |
+| PaddleOCR-VL-1.6 manga LoRA v8_preview | 906M | — | — | 86.83 | 5.76 |
+| PaddleOCR-VL-For-Manga | 959M | 88.52 | 1.88 | — | — |
+| mangaOCR | 111M | 79.08 | 4.68 | 31.71 | 47.96 |
 
-- Benchmarks: [JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read) (7,789 boxes) and [JMangaBench_Hard v1.1](https://github.com/muscgab/JMangaBench_Hard) (2,980 boxes), official `eval/score.py` (RIN v1.2). EM is the share of boxes read without any error, CER the character error rate. Scores from different benchmark versions are not comparable.
-- Conflict of interest: both benchmarks and these models come from the same author. Scores of other models are taken from the public leaderboards of the two benchmarks and refer to the weights tested there; newer weights may score higher. Hayai v2.7 was tested on 2026-12-26 with the weights published then (its official code, `max_patches="auto"`, fp16). "—" means not measured.
-- Development set: Read v1.2 (3,142 boxes, nearly all of them part of v1.3.3) and a fixed subset of 500 Hard boxes were used to stop training and pick checkpoints, so results on those boxes are slightly optimistic. The 4,660 boxes added in v1.3 were not used for selection; EM on them: v2-base 96.18, v2-small 95.34, v2-tiny 94.85, v2-nano 92.51.
+- Benchmarks: [JMangaBench_Read v1.3.4](https://github.com/muscgab/JMangaBench_Read) (7,745 boxes) and [JMangaBench_Hard v1.2](https://github.com/muscgab/JMangaBench_Hard) (2,939 boxes), official `eval/score.py` (RIN v1.2). EM is the share of boxes read without any error, CER the character error rate. Scores from different benchmark versions are not comparable.
+- Conflict of interest: both benchmarks and these models come from the same author. The benchmark versions of 2026-12-26 corrected and removed some boxes, partly picked by where OCR models, including v2-base, differ from the labels, so they slightly favor these models; the benchmark pages describe the process. Scores of other models are taken from the public leaderboards of the two benchmarks and refer to the weights tested there; newer weights may score higher. Hayai v2.7 was tested on 2026-12-26 with the weights published then (its official code, `max_patches="auto"`, fp16). "—" means not measured.
+- Development set: Read v1.2 (3,142 boxes, nearly all of them part of the current Read) and a fixed subset of 500 Hard boxes were used to stop training and pick checkpoints, so results on those boxes are slightly optimistic. The boxes added in v1.3 (4,638 now) were not used for selection; EM on them: v2-base 96.81, v2-small 95.92, v2-tiny 95.45, v2-nano 93.04.
 - Training data and benchmarks: training crops of 8 or more characters whose text equals a Read label were removed. There was no page-level image de-duplication, so a small overlap of pages cannot be excluded.
 
 ### Detailed scores
 
 | | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
 |---|---:|---:|---:|---:|
-| Read Composite ↑ | 98.82 | 98.62 | 98.44 | 97.61 |
-| Read EM, printed (5,877) % ↑ | 97.67 | 97.23 | 97.26 | 96.39 |
-| Read EM, non-printed (1,912) % ↑ | 90.85 | 89.02 | 86.92 | 80.18 |
-| Read EM, vertical (7,158) % ↑ | 96.31 | 95.79 | 95.38 | 93.57 |
-| Read EM, horizontal (439) % ↑ | 92.48 | 88.15 | 87.02 | 77.68 |
-| Hard Score ↑ | 97.50 | 96.78 | 96.52 | 95.10 |
+| Read Composite ↑ | 99.04 | 98.83 | 98.64 | 97.83 |
+| Read EM, printed (5,866) % ↑ | 98.07 | 97.63 | 97.66 | 96.83 |
+| Read EM, non-printed (1,879) % ↑ | 92.39 | 90.42 | 88.34 | 81.43 |
+| Read EM, vertical (7,118) % ↑ | 96.99 | 96.43 | 96.05 | 94.25 |
+| Read EM, horizontal (435) % ↑ | 93.33 | 88.97 | 87.59 | 78.16 |
+| Hard Score ↑ | 97.88 | 97.20 | 96.91 | 95.48 |
 
 <img src="assets/v2/subsets.png" width="100%" alt="Exact match by subset, first series and v2 at the same size">
 
@@ -108,9 +108,9 @@ Each model has its own Hugging Face repository. The table lists the size of each
 
 | File | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
 |---|---:|---:|---:|---:|
-| `model.onnx` | 192.9 MB<br>95.99 / 92.92 | 41.8 MB<br>95.21 / 90.97 | 21.5 MB<br>94.72 / 90.03 | 7.8 MB<br>92.41 / 86.34 |
-| `model_fast.onnx` | 193.1 MB<br>96.06 / 93.02 | 41.9 MB<br>95.25 / 90.94 | 21.5 MB<br>94.57 / 90.37 | — |
-| `model.safetensors` | 188.8 MB<br>95.99 / 92.95 | 41.3 MB<br>95.21 / 90.97 | 21.3 MB<br>94.70 / 90.07 | 7.7 MB<br>92.40 / 86.28 |
+| `model.onnx` | 192.9 MB<br>96.69 / 93.77 | 41.8 MB<br>95.88 / 91.83 | 21.5 MB<br>95.40 / 90.81 | 7.8 MB<br>93.09 / 87.14 |
+| `model_fast.onnx` | 193.1 MB<br>96.82 / 93.88 | 41.9 MB<br>95.97 / 91.87 | 21.5 MB<br>95.35 / 91.15 | — |
+| `model.safetensors` | 188.8 MB<br>96.69 / 93.81 | 41.3 MB<br>95.88 / 91.83 | 21.3 MB<br>95.38 / 90.85 | 7.7 MB<br>93.08 / 87.07 |
 
 All ONNX files share one interface. Input: `img [1, 3, H, W]`, float32, RGB, 0–255, height and width multiples of 16. Outputs: `boxes [N, 4]`, `scores [N]`, `ids [N]`, `order [N]`. Joining the vocabulary entries of `ids` along `order` gives the text. A separate `゛` or `゜` follows its character and has the same box. Resizing and padding are in `core.preprocess` of the package.
 
@@ -149,7 +149,7 @@ The first `base` already had stride-4 detection and most of the shaded modules. 
 
 ## Limitations
 
-- Horizontal text is weaker than vertical text. On Read, `v2-base` has 92.5% on horizontal and 96.3% on vertical boxes; `v2-nano` has 77.7% and 93.6%.
+- Horizontal text is weaker than vertical text. On Read, `v2-base` has 93.3% on horizontal and 97.0% on vertical boxes; `v2-nano` has 78.2% and 94.2%.
 - Very dense, heavily stylized, or occluded text is still misread.
 - Japanese only.
 - The models do not find text boxes on a page. Crop them with a detector first.
