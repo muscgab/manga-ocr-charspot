@@ -30,7 +30,7 @@ manga-ocr-charspot --model v2-small crop.png
 ```python
 from manga_ocr_charspot import MangaOcrCharspot
 
-ocr = MangaOcrCharspot("v2-small")   # 有 CUDA 版 PyTorch 时用显卡，否则用 ONNX Runtime（CPU）
+ocr = MangaOcrCharspot("v2-small")   # 用 ONNX Runtime（CPU）
 ocr("crop.png")                # -> str
 ocr(["a.png", "b.png"])        # -> list[str]
 ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
@@ -39,7 +39,7 @@ ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "sco
 MangaOcrCharspot("v2-small", backend="onnx", variant="fast")
 
 # 用 ONNX Runtime 跑 NVIDIA 显卡（需要 onnxruntime-gpu）
-MangaOcrCharspot("v2-small", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
+MangaOcrCharspot("v2-base", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
 ```
 
 输入是一个文字框的裁图，不是整页。第一次调用时会下载用到的文件并核对 SHA-256。国内下载可以设 `HF_ENDPOINT=https://hf-mirror.com`。
@@ -95,18 +95,20 @@ MangaOcrCharspot("v2-small", backend="onnx", providers=["CUDAExecutionProvider",
 
 ## 速度
 
-| 毫秒/张 ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast | RTX 2080 Ti, ONNX | RTX 2080 Ti, PyTorch |
-|---|---:|---:|---:|---:|---:|---:|
-| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 | 15.5 | 34.4 |
-| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 | 14.5 | 22.9 |
-| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 | 13.4 | 19.3 |
-| `v2-nano` | 9.2 | — | 10.0 | — | 12.0 | 16.3 |
+| 毫秒/张 ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast |
+|---|---:|---:|---:|---:|
+| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 |
+| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 |
+| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 |
+| `v2-nano` | 9.2 | — | 10.0 | — |
 
-100 张裁图（Read 72 张、Hard 28 张）的平均值，逐张推理，不含图片缩放，CPU 用 4 线程。M1 Pro 为 ONNX Runtime 1.23.2，Xeon Gold 6148 为 1.31.0，RTX 2080 Ti 为 ONNX Runtime 1.23.2（CUDA）和 PyTorch 2.5.1（fp16）。
+100 张裁图（Read 72 张、Hard 28 张）的平均值，逐张推理，不含图片缩放，CPU 用 4 线程。M1 Pro 为 ONNX Runtime 1.23.2，Xeon Gold 6148 为 1.31.0。
 
-`fast` 先读缩小的图，没有把握时再读原图。速度是默认文件的 1.8～2.6 倍，两份考卷上的整句正确率相差不超过 0.34 个百分点。它只适合 CPU，显卡上请用默认文件。
+`fast` 先读缩小的图，没有把握时再读原图。速度是默认文件的 1.8～2.6 倍，两份考卷上的整句正确率相差不超过 0.34 个百分点。它只适合 CPU。
 
-在 RTX 2080 Ti 上，ONNX Runtime CUDA 的速度是 PyTorch 后端的 1.4～2.2 倍。v2 还没有第一代 `base` 那样的 Triton 加速，逐张推理时第一代 `base` 仍然更快（它自己的测法下是 3.7 毫秒，见[第一代文档](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES_zh.md)）。
+显卡上请用 `v2-base`：RTX 2080 Ti 上用 ONNX Runtime CUDA 是 15.5 毫秒/张，用 PyTorch 后端是 34.4 毫秒。第一代 `base` 有专门的 Triton 加速，在这张卡上仍然更快（它自己的测法下是 3.7 毫秒，见[第一代文档](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES_zh.md)）。
+
+`v2-small`、`v2-tiny`、`v2-nano` 是给 CPU 用的：用各自最快的文件时，上面两种 CPU 都比 RTX 2080 Ti（12.0～14.5 毫秒）快。显卡上还有一个已知问题：在 RTX 4070、cuDNN 9.10（PyTorch 2.10 自带）下，只要裁图尺寸和上一张不同，ONNX 推理就要约 0.4 秒；换成 cuDNN 9.1 是约 0.03 秒。读出的文字不受影响，`v2-base` 也没有这个问题。目前只在这一张显卡上测过。
 
 ## 文件
 

@@ -24,6 +24,24 @@ def log_softmax(a):
     return a - a.max() - np.log(np.exp(a - a.max()).sum())
 
 
+def test_auto_backend(monkeypatch):
+    import sys
+    import types
+
+    import manga_ocr_charspot as pkg
+
+    def setup(cuda, ort):
+        torch = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: cuda))
+        monkeypatch.setitem(sys.modules, "torch", torch)
+        monkeypatch.setattr(pkg.importlib.util, "find_spec", lambda name: object() if ort else None)
+        return {m: pkg._auto_backend(m) for m in MODELS}
+
+    small = {"v2-small", "v2-tiny", "v2-nano"}
+    assert setup(cuda=True, ort=True) == {m: "onnx" if m in small else "cuda" for m in MODELS}
+    assert set(setup(cuda=True, ort=False).values()) == {"cuda"}
+    assert set(setup(cuda=False, ort=True).values()) == {"onnx"}
+
+
 def test_best_chain_matches_brute_force():
     rng = np.random.default_rng(0)
     differs_from_greedy = 0

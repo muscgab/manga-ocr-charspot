@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "manga-ocr-charspot"
-version = "2.2.0"
+version = "2.2.1"
 description = "Japanese manga text-box OCR by character detection: charspot v2 (base / small / tiny / nano) and the first charspot series, with on-demand weight downloads"
 readme = "README.md"
 requires-python = ">=3.9"

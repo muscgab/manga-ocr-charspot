@@ -28,7 +28,7 @@ manga-ocr-charspot --model v2-small crop.png
 ```python
 from manga_ocr_charspot import MangaOcrCharspot
 
-ocr = MangaOcrCharspot("v2-small")   # PyTorch if CUDA is available, otherwise ONNX Runtime on CPU
+ocr = MangaOcrCharspot("v2-small")   # ONNX Runtime on CPU
 ocr("crop.png")                # -> str
 ocr(["a.png", "b.png"])        # -> list[str]
 ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "score"}, ...]}
@@ -37,7 +37,7 @@ ocr.read("crop.png")           # -> {"text": str, "chars": [{"char", "box", "sco
 MangaOcrCharspot("v2-small", backend="onnx", variant="fast")
 
 # NVIDIA GPU through ONNX Runtime (needs onnxruntime-gpu)
-MangaOcrCharspot("v2-small", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
+MangaOcrCharspot("v2-base", backend="onnx", providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
 ```
 
 The input is a crop of one text box, not a whole page. The first call downloads the files it needs and checks their SHA-256.
@@ -87,18 +87,20 @@ The input is a crop of one text box, not a whole page. The first call downloads 
 
 ## Speed
 
-| ms per crop ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast | RTX 2080 Ti, ONNX | RTX 2080 Ti, PyTorch |
-|---|---:|---:|---:|---:|---:|---:|
-| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 | 15.5 | 34.4 |
-| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 | 14.5 | 22.9 |
-| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 | 13.4 | 19.3 |
-| `v2-nano` | 9.2 | — | 10.0 | — | 12.0 | 16.3 |
+| ms per crop ↓ | M1 Pro | M1 Pro, fast | Xeon 6148 | Xeon 6148, fast |
+|---|---:|---:|---:|---:|
+| `v2-base` | 89.4 | 36.0 | 83.0 | 38.6 |
+| `v2-small` | 28.5 | 11.0 | 27.7 | 12.5 |
+| `v2-tiny` | 16.3 | 7.4 | 17.3 | 9.4 |
+| `v2-nano` | 9.2 | — | 10.0 | — |
 
-Mean over 100 crops (72 from Read, 28 from Hard), one crop at a time, without image resizing, 4 CPU threads. M1 Pro: ONNX Runtime 1.23.2. Xeon Gold 6148: 1.31.0. RTX 2080 Ti: ONNX Runtime 1.23.2 (CUDA) and PyTorch 2.5.1 (fp16).
+Mean over 100 crops (72 from Read, 28 from Hard), one crop at a time, without image resizing, 4 CPU threads. M1 Pro: ONNX Runtime 1.23.2. Xeon Gold 6148: 1.31.0.
 
-`fast` reads a reduced image first and the full image only when it is unsure. It is 1.8–2.6 times as fast as the default file, and its exact match on the two benchmarks stays within 0.34 points. It is meant for CPUs; use the default file on a GPU.
+`fast` reads a reduced image first and the full image only when it is unsure. It is 1.8–2.6 times as fast as the default file, and its exact match on the two benchmarks stays within 0.34 points. It is meant for CPUs.
 
-On an RTX 2080 Ti, ONNX Runtime CUDA is 1.4–2.2 times as fast as the PyTorch backend. v2 does not have the Triton kernels of the first `base` yet, so the first `base` is still faster for single crops (3.7 ms with the method in [its documentation](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES.md)).
+On an NVIDIA GPU, use `v2-base`: 15.5 ms per crop on an RTX 2080 Ti with ONNX Runtime CUDA, 34.4 ms with the PyTorch backend. The first `base` has dedicated Triton kernels and is still faster on that card (3.7 ms with the method in [its documentation](https://github.com/muscgab/manga-ocr-charspot/blob/main/FIRST_SERIES.md)).
+
+`v2-small`, `v2-tiny`, and `v2-nano` are meant for CPUs: with the fastest file of each model, both CPUs above are faster than an RTX 2080 Ti (12.0–14.5 ms). There is also a known problem on GPUs. On an RTX 4070 with cuDNN 9.10 (installed with PyTorch 2.10), ONNX inference takes about 0.4 s whenever the crop size differs from the previous one; with cuDNN 9.1 it takes about 0.03 s. The text is not affected, and `v2-base` does not have this problem. Only this card has been tested.
 
 ## Files
 

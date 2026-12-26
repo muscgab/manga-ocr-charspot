@@ -12,11 +12,12 @@ Weights are downloaded on demand per model & variant from that model's own Huggi
 """
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 from .hub import resolve_files
 
-__version__ = "2.2.0"
+__version__ = "2.2.1"
 __all__ = ["MangaOcrCharspot", "MODELS"]
 
 # "v2" is the architecture name of the first charspot-base; the v2 model series is "charspot-v2".
@@ -27,7 +28,13 @@ _MODEL_TYPES = {
 MODELS = tuple(_MODEL_TYPES)
 
 
-def _auto_backend() -> str:
+# These three are meant for CPUs (see "Speed" in the README), so "auto" does not pick the GPU for them.
+_CPU_FIRST = ("v2-small", "v2-tiny", "v2-nano")
+
+
+def _auto_backend(model: str) -> str:
+    if model in _CPU_FIRST and importlib.util.find_spec("onnxruntime") is not None:
+        return "onnx"
     try:
         import torch
         if torch.cuda.is_available():
@@ -60,7 +67,8 @@ class MangaOcrCharspot:
             model: v2 series: "v2-base" (highest accuracy), "v2-small", "v2-tiny", "v2-nano" (smallest).
                 First series, unchanged: "base" (44.15M), "small" (10.96M), "nano" (1.70M). The default stays "base" so that
                 existing code keeps its results.
-            backend: "auto" (PyTorch CUDA if available, else ONNX CPU), "onnx", or "cuda" (PyTorch).
+            backend: "auto" (PyTorch CUDA if available, else ONNX CPU; v2-small, v2-tiny and v2-nano use ONNX CPU whenever
+                onnxruntime is installed), "onnx", or "cuda" (PyTorch).
                 The v2 series also accepts device="cpu" or "mps" with backend="cuda"; it then runs in fp32.
             variant: ONNX weight variant when backend="onnx":
                 - "fp32"    : default lossless non-cascade FP32 (all platforms, 0 ScatterND)
@@ -79,7 +87,7 @@ class MangaOcrCharspot:
         if model not in _MODEL_TYPES:
             raise ValueError(f"unknown model {model!r}; available: {list(MODELS)}")
         self.model = model
-        self.backend = _auto_backend() if backend == "auto" else backend
+        self.backend = _auto_backend(model) if backend == "auto" else backend
         self.variant = variant
 
         if self.backend == "onnx":
