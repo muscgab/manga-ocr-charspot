@@ -45,7 +45,9 @@ def preprocess(img: Image.Image, budget: int = 256) -> tuple[np.ndarray, tuple[f
     s, gh, gw = pad_grid(img.height, img.width, budget=budget)
     rw = max(1, min(gw * CELL, round(img.width * s)))
     rh = max(1, min(gh * CELL, round(img.height * s)))
-    small = np.asarray(img.resize((rw, rh), Image.Resampling.BICUBIC), np.uint8)
+    # Horizontal pass, then vertical pass: Pillow 13 changed the order it uses for a single resize() call, which changes some pixels.
+    small = img.resize((rw, img.height), Image.Resampling.BICUBIC).resize((rw, rh), Image.Resampling.BICUBIC)
+    small = np.asarray(small, np.uint8)
     border = np.concatenate([small[0], small[-1], small[:, 0], small[:, -1]])
     arr = np.empty((gh * CELL, gw * CELL, 3), np.uint8)
     arr[:] = np.median(border, axis=0).astype(np.uint8)

@@ -62,14 +62,14 @@ Each model runs through its released package or the Read leaderboard's adapter (
 
 | Model | Per image ↓ | Per page ↓ | Max img/s ↑ |
 |---|---|---|---|
-| **manga-ocr-charspot-nano** (CUDA graphs, fp16) | 4.7 ms | 28.6 ms | 648 |
+| **manga-ocr-charspot-nano** (CUDA graphs, fp16) | 5.2 ms | 28.3 ms | 633 |
 | [manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small) (CUDA graphs, fp32) | 7.2 ms | 43.2 ms | 274 |
 | manga-ocr-nar-small-distil | 8.4 ms | 35.0 ms | 287 |
 | manga-ocr-nar-small | 9.1 ms | 35.5 ms | 299 |
 | Hayai v2.5 Nova p384 | 54.0 ms | 252.0 ms | 175 |
 | mangaOCR | 84.9 ms | 242.4 ms | 42 |
 
-Rows other than manga-ocr-charspot-nano are taken from the [Read leaderboard](https://github.com/muscgab/JMangaBench_Read) and the manga-ocr-nar-small model card (same machines and protocols). manga-ocr-charspot-nano was measured after `warmup()` (11 s once at start; it captures the CUDA graphs for the 17 input canvases of the development set; 3.1 GB of GPU memory afterwards). The CUDA backend pads crops of a call to a few canvas sizes and runs each canvas as one masked batch; with a 1.7M-parameter network the GPU is mostly idle, and the per-call CPU work (box decoding, NMS, ordering) sets the limit.
+The rows are taken from the [last version of the Read leaderboard with speed results](https://github.com/muscgab/JMangaBench_Read/tree/2b9162cf7ce398b829da0306b8c6d252d23f8061) and the manga-ocr-nar-small model card (same machines and protocols). A separate run in the [technical report](TECHNICAL_REPORT.md) gave 4.7 ms / 28.6 ms / 648 for manga-ocr-charspot-nano. It was measured after `warmup()` (11 s once at start; it captures the CUDA graphs for the 17 input canvases of the development set; 3.1 GB of GPU memory afterwards). The CUDA backend pads crops of a call to a few canvas sizes and runs each canvas as one masked batch; with a 1.7M-parameter network the GPU is mostly idle, and the per-call CPU work (box decoding, NMS, ordering) sets the limit.
 
 After an idle pause the processor clocks down and the next crop is slower: on the idle Xeon (governor `powersave`) 15 ms after 1–20 s idle instead of about 8 ms; on the RTX 2080 Ti 8.9 ms after 1–5 s and 24 ms after 20 s instead of 4.2 ms. Locking the clocks avoids it.
 

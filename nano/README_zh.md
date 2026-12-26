@@ -62,14 +62,14 @@ Manga109-s 全部 123,014 个文本标注（商业漫画扫描，87 册），用
 
 | 模型 | 单张 ↓ | 按页 ↓ | 最大吞吐（张/秒）↑ |
 |---|---|---|---|
-| **manga-ocr-charspot-nano**（CUDA graph，fp16） | 4.7 ms | 28.6 ms | 648 |
+| **manga-ocr-charspot-nano**（CUDA graph，fp16） | 5.2 ms | 28.3 ms | 633 |
 | [manga-ocr-charspot-small](https://huggingface.co/muscgab/manga-ocr-charspot-small)（CUDA graph，fp32） | 7.2 ms | 43.2 ms | 274 |
 | manga-ocr-nar-small-distil | 8.4 ms | 35.0 ms | 287 |
 | manga-ocr-nar-small | 9.1 ms | 35.5 ms | 299 |
 | Hayai v2.5 Nova p384 | 54.0 ms | 252.0 ms | 175 |
 | mangaOCR | 84.9 ms | 242.4 ms | 42 |
 
-manga-ocr-charspot-nano 以外的数字取自 [Read 排行榜](https://github.com/muscgab/JMangaBench_Read) 和 manga-ocr-nar-small 的模型卡（同一机器、同一口径）。manga-ocr-charspot-nano 在 `warmup()` 之后测量（启动时一次，11 s，为开发集用到的 17 种输入画布捕获 CUDA graph；之后占用显存 3.1 GB）。CUDA 后端把一次调用里的裁图补零到少数几种画布尺寸，每种画布作为一个带掩码的批来跑；网络只有 1.7M 参数，GPU 大部分时间空闲，瓶颈是每次调用里的 CPU 工作（框解码、NMS、排序）。
+数字取自 [Read 排行榜最后一个含测速的版本](https://github.com/muscgab/JMangaBench_Read/tree/2b9162cf7ce398b829da0306b8c6d252d23f8061)和 manga-ocr-nar-small 的模型卡（同一机器、同一口径）。[技术报告](TECHNICAL_REPORT_zh.md)里另一次测量，manga-ocr-charspot-nano 是 4.7 ms / 28.6 ms / 648。它在 `warmup()` 之后测量（启动时一次，11 s，为开发集用到的 17 种输入画布捕获 CUDA graph；之后占用显存 3.1 GB）。CUDA 后端把一次调用里的裁图补零到少数几种画布尺寸，每种画布作为一个带掩码的批来跑；网络只有 1.7M 参数，GPU 大部分时间空闲，瓶颈是每次调用里的 CPU 工作（框解码、NMS、排序）。
 
 空闲一段时间后处理器会降频，下一框会变慢：空闲的 Xeon（调频策略 `powersave`）上，空闲 1–20 s 后为 15 ms，连续处理时约 8 ms；RTX 2080 Ti 上，空闲 1–5 s 后 8.9 ms、20 s 后 24 ms，连续处理时 4.2 ms。锁定频率可以避免。
 

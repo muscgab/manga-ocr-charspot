@@ -59,7 +59,7 @@ End to end per crop (image already decoded; preprocessing, network, decoding and
 
 Each model runs through its released package or the Read leaderboard's adapter (same generation settings) in its default CPU precision; 20 warm-up crops, then one timed pass over the 1,000 boxes, pinned to cores of one CPU socket with at most one other model running on the other socket (PaddleOCR-VL: 8 threads only). Outputs at 4 and 8 threads are identical. On 1,000 boxes the 95% CI of EM is about ±1.5–2.5 points (this model: 91.3–94.4). On an M1 Pro (8 threads, all 7,789 boxes, laptop under load) this model takes 28.1 ms per crop (p50).
 
-**NVIDIA GPU** (RTX 2080 Ti; every row measured with the [Read leaderboard](https://github.com/muscgab/JMangaBench_Read)'s method: per image = batch 1, mean over 7,789 boxes; per page = 896 batches sized like real pages, 8.7 boxes on average, p50; max img/s = best batch size, preprocessing in 4 CPU worker processes):
+**NVIDIA GPU** (RTX 2080 Ti; every row measured with the method of the [last Read leaderboard with speed results](https://github.com/muscgab/JMangaBench_Read/tree/2b9162cf7ce398b829da0306b8c6d252d23f8061): per image = batch 1, mean over 7,789 boxes; per page = 896 batches sized like real pages, 8.7 boxes on average, p50; max img/s = best batch size, preprocessing in 4 CPU worker processes):
 
 | Model | Per image ↓ | Per page ↓ | Max img/s ↑ |
 |---|---|---|---|

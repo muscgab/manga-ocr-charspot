@@ -12,10 +12,10 @@
 
 | 模型 | 参数量 | Read EM % | Hard EM % | M1 Pro 毫秒/张 | 默认 ONNX | 适合 |
 |---|---:|---:|---:|---:|---:|---|
-| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 95.99 | 92.95 | 36.0 (fast) / 89.4 | 192.9 MB | 最准 |
+| [`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base) | 47.2M | 95.99 | 92.92 | 36.0 (fast) / 89.4 | 192.9 MB | 最准 |
 | [`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small) | 10.3M | 95.21 | 90.97 | 11.0 (fast) / 28.5 | 41.8 MB | 通用 |
-| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 94.70 | 90.07 | 7.4 (fast) / 16.3 | 21.5 MB | CPU 上最快 |
-| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 92.40 | 86.28 | 9.2 | 7.8 MB | 文件最小 |
+| [`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny) | 5.3M | 94.72 | 90.03 | 7.4 (fast) / 16.3 | 21.5 MB | CPU 上最快 |
+| [`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano) | 1.9M | 92.41 | 86.34 | 9.2 | 7.8 MB | 文件最小 |
 
 EM 是整句一个字都不错的比例。Read 是日常漫画文字，Hard 是拟声字、手写体和花体字。
 
@@ -54,14 +54,14 @@ MangaOcrCharspot("v2-base", backend="onnx", providers=["CUDAExecutionProvider", 
 
 各模型的整句正确率。两根横线是第一代 `small` 和 `base` 的成绩；纵轴从 50 开始。
 
-`v2-nano`（1.9M）和第一代 `small`（11.0M）相比，Read 相同（相差 0.03 个百分点），Hard 高 11.1 个百分点。`v2-tiny`（5.3M）和第一代 `base`（44.2M）基本持平，Read 低 0.14，Hard 高 0.51。
+`v2-nano`（1.9M）和第一代 `small`（11.0M）相比，Read 相同（相差 0.04 个百分点），Hard 高 11.2 个百分点。`v2-tiny`（5.3M）和第一代 `base`（44.2M）基本持平，Read 低 0.12，Hard 高 0.47。
 
 | 模型 | 参数量 | Read EM % ↑ | Read CER % ↓ | Hard EM % ↑ | Hard CER % ↓ |
 |---|---:|---:|---:|---:|---:|
-| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **95.99** | **0.55** | **92.95** | **2.77** |
-| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.21** | **0.70** | **90.97** | **3.47** |
-| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **94.70** | **0.77** | **90.07** | **3.91** |
-| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **92.40** | **1.10** | **86.28** | **5.64** |
+| **[`v2-base`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-base)** | **47.2M** | **95.99** | **0.55** | **92.92** | **2.77** |
+| **[`v2-small`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-small)** | **10.3M** | **95.21** | **0.70** | **90.97** | **3.49** |
+| **[`v2-tiny`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-tiny)** | **5.3M** | **94.72** | **0.77** | **90.03** | **3.90** |
+| **[`v2-nano`](https://huggingface.co/muscgab/manga-ocr-charspot-v2-nano)** | **1.9M** | **92.41** | **1.10** | **86.34** | **5.63** |
 | [`base`](https://huggingface.co/muscgab/manga-ocr-charspot-base) (第一代) | 44.2M | 94.84 | 0.95 | 89.56 | 4.36 |
 | [`small`](https://huggingface.co/muscgab/manga-ocr-charspot-small) (第一代) | 11.0M | 92.37 | 1.37 | 75.17 | 11.01 |
 | [`nano`](https://huggingface.co/muscgab/manga-ocr-charspot-nano) (第一代) | 1.7M | 89.40 | 2.14 | 66.04 | 17.47 |
@@ -74,8 +74,8 @@ MangaOcrCharspot("v2-base", backend="onnx", providers=["CUDAExecutionProvider", 
 | mangaOCR | 111M | 78.52 | 4.81 | 31.41 | 48.16 |
 
 - 考卷：[JMangaBench_Read v1.3.3](https://github.com/muscgab/JMangaBench_Read)（7,789 框）和 [JMangaBench_Hard v1.1](https://github.com/muscgab/JMangaBench_Hard)（2,980 框），官方 `eval/score.py`（RIN v1.2）。EM 是整句全对的比例，CER 是错字率。换了考卷版本，分数不能直接相比。
-- 利益关系：两份考卷和这些模型出自同一作者。其他模型的分数取自两份考卷的公开榜单，是当时测的那一版权重，新版可能更高。Hayai v2.7 例外：榜单上是它的旧权重，我们在 2026-12-26 用它现在的权重（2026-11-22 上传）重测，官方代码、`max_patches="auto"`、fp16。“—”表示没有测过。
-- 开发集：训练中用 Read v1.2（3,142 框，绝大部分并入了 v1.3.3）和 Hard 里固定的 500 框决定何时停训、选哪一步，所以这部分成绩略偏乐观。v1.3 新增的 4,660 框没有用于选点，EM 为：v2-base 96.20、v2-small 95.32、v2-tiny 94.81、v2-nano 92.49。
+- 利益关系：两份考卷和这些模型出自同一作者。其他模型的分数取自两份考卷的公开榜单，是当时测的那一版权重，新版可能更高；其中 Hayai v2.7 是 2026-12-26 用它当时公开的权重测的（官方代码，`max_patches="auto"`，fp16）。“—”表示没有测过。
+- 开发集：训练中用 Read v1.2（3,142 框，绝大部分并入了 v1.3.3）和 Hard 里固定的 500 框决定何时停训、选哪一步，所以这部分成绩略偏乐观。v1.3 新增的 4,660 框没有用于选点，EM 为：v2-base 96.18、v2-small 95.34、v2-tiny 94.85、v2-nano 92.51。
 - 训练数据和考卷：训练图里，8 个字以上且文字与 Read 标签相同的已剔除；没有做整页图片去重，不能排除少量页面重合。
 
 ### 分项成绩
@@ -83,11 +83,11 @@ MangaOcrCharspot("v2-base", backend="onnx", providers=["CUDAExecutionProvider", 
 | | `v2-base` | `v2-small` | `v2-tiny` | `v2-nano` |
 |---|---:|---:|---:|---:|
 | Read Composite ↑ | 98.82 | 98.62 | 98.44 | 97.61 |
-| Read EM，印刷体（5,877 框）% ↑ | 97.67 | 97.23 | 97.24 | 96.39 |
-| Read EM，非印刷体（1,912 框）% ↑ | 90.85 | 89.02 | 86.87 | 80.13 |
+| Read EM，印刷体（5,877 框）% ↑ | 97.67 | 97.23 | 97.26 | 96.39 |
+| Read EM，非印刷体（1,912 框）% ↑ | 90.85 | 89.02 | 86.92 | 80.18 |
 | Read EM，竖排（7,158 框）% ↑ | 96.31 | 95.79 | 95.38 | 93.57 |
-| Read EM，横排（439 框）% ↑ | 92.48 | 88.15 | 86.79 | 77.45 |
-| Hard Score ↑ | 97.50 | 96.79 | 96.51 | 95.08 |
+| Read EM，横排（439 框）% ↑ | 92.48 | 88.15 | 87.02 | 77.68 |
+| Hard Score ↑ | 97.50 | 96.78 | 96.52 | 95.10 |
 
 <img src="assets/v2/subsets.png" width="100%" alt="Exact match by subset, first series and v2 at the same size">
 
@@ -165,7 +165,7 @@ v2 的改动：
 
 ## 不足
 
-- 横排比竖排弱：Read 上，`v2-base` 横排 92.5%、竖排 96.3%，`v2-nano` 横排 77.5%、竖排 93.6%。
+- 横排比竖排弱：Read 上，`v2-base` 横排 92.5%、竖排 96.3%，`v2-nano` 横排 77.7%、竖排 93.6%。
 - 非常密集、极度花体或被遮挡的文字仍会读错。
 - 只支持日文。
 - 不检测整页里的文字框，需要先用别的检测模型裁图。

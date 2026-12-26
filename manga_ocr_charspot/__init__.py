@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .hub import resolve_files
 
-__version__ = "2.2.1"
+__version__ = "2.2.2"
 __all__ = ["MangaOcrCharspot", "MODELS"]
 
 # "v2" is the architecture name of the first charspot-base; the v2 model series is "charspot-v2".

@@ -24,6 +24,17 @@ def log_softmax(a):
     return a - a.max() - np.log(np.exp(a - a.max()).sum())
 
 
+def test_preprocess_does_not_depend_on_pillow_version():
+    """Digests from Pillow 12.3.0, the version behind the published scores; Pillow 13 resizes in a different order."""
+    import hashlib
+
+    expected = {  # a single resize() call gives other pixels for the first two sizes with Pillow 13
+        (900, 300): "63b61347727c5b6a", (1200, 260): "053bc329b314ffff", (300, 900): "8cd42e524a48b637", (120, 55): "5b2b6d0ea6848ce0"}
+    for (h, w), digest in expected.items():
+        img = Image.fromarray(np.random.default_rng(h * 10000 + w).integers(0, 256, (h, w, 3), dtype=np.uint8))
+        assert hashlib.sha256(core.preprocess(img)[0].tobytes()).hexdigest()[:16] == digest, (h, w)
+
+
 def test_auto_backend(monkeypatch):
     import sys
     import types
