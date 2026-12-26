@@ -109,6 +109,8 @@ Notes:
 - Embedded `If` cascades have been tested on macOS/Linux ORT CPU and CUDA EP; DirectML, CoreML, mobile, and WebAssembly runtimes have not been tested.
 - On M1 Pro, `nano` runs fastest at 4 threads (8 threads adds synchronization overhead).
 
+**GPU note (ONNX Runtime CUDA, `small` and `nano`)**: on an RTX 4070, the only card tested, with `onnxruntime-gpu` 1.23.2 and cuDNN 9.10 (the version bundled with PyTorch 2.10), every image whose size differs from the previous one takes about 0.6 s (`small` 0.62 s, `nano` 0.55–0.58 s), against 0.02 s (`small`) and 0.02–0.07 s (`nano`) with cuDNN 9.1. Same-size images, the text read, CPU inference and `base` are not affected. On a GPU, use cuDNN 9.1, or run on the CPU.
+
 ## How It Works & Architecture
 
 <p align="center"><img src="nano/samples/pipeline.png" width="70%"></p>

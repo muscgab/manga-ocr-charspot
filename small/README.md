@@ -102,7 +102,7 @@ ocr.warmup()                            # CUDA backend: initialise and capture t
 
 ## How it works
 
-The pipeline is the one of [manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano#how-it-works) (figure there); this model is wider and deeper:
+The pipeline is the one of [manga-ocr-charspot-nano](../nano/README.md#how-it-works) (figure there); this model is wider and deeper:
 
 | | nano | small |
 |---|---|---|

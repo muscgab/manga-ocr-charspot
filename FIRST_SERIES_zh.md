@@ -44,7 +44,7 @@
 
 ```bash
 pip install "manga-ocr-charspot[cpu] @ git+https://github.com/muscgab/manga-ocr-charspot"   # ONNX Runtime（CPU）
-# GPU 装 ".[cuda]"；Linux NVIDIA 显卡上需要 base 的 Triton 融合加速装 ".[triton]"
+# GPU 装 "[cuda]"；Linux NVIDIA 显卡上需要 base 的 Triton 融合加速装 "[triton]"
 ```
 
 ```python
@@ -108,6 +108,8 @@ hf download muscgab/manga-ocr-charspot-base model.onnx config.json vocab.json
 - `*_fast.onnx` 在图内通过 `If` 分支先对 2×2 缩小的图做一次前向，遇到分类把握低或疑似漏检时再切回原图重跑。GPU 上运行会慢于无级联版本。在 `small` 上，2×2 先读对大字反而提升了 Read 和 Hard 分数；在 `base` 上会使 Hard EM 降低 0.54 个百分点；`nano`（196 格）缩半后超过一半样本会触发重读，因此不提供级联版。
 - 内嵌 `If` 级联目前在 macOS / Linux 的 ORT CPU 与 CUDA EP 上验证通过，DirectML、CoreML、移动端和浏览器 WASM 尚未实机验证。
 - `nano` 在 M1 Pro 上 4 线程最快，8 线程下同步开销会抵消并行收益。
+
+**显卡提醒（ONNX Runtime CUDA，`small` 与 `nano`）**：只在一张 RTX 4070 上测过。用 `onnxruntime-gpu` 1.23.2 加 cuDNN 9.10（PyTorch 2.10 自带）时，只要图片尺寸和上一张不同，这张就要约 0.6 秒（`small` 0.62 秒，`nano` 0.55～0.58 秒），cuDNN 9.1 下是 0.02 秒（`small`）和 0.02～0.07 秒（`nano`）；尺寸相同的图、读出的文字、CPU 推理和 `base` 不受影响。显卡上建议用 cuDNN 9.1，或者改用 CPU。
 
 ## 原理与三档架构对照
 

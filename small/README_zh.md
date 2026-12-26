@@ -102,7 +102,7 @@ ocr.warmup()                            # CUDA 后端：初始化并录制 CUDA 
 
 ## 原理
 
-流程与 [manga-ocr-charspot-nano](https://huggingface.co/muscgab/manga-ocr-charspot-nano#how-it-works) 相同（图见该页）；本模型更宽、更深：
+流程与 [manga-ocr-charspot-nano](../nano/README_zh.md#原理) 相同（图见该页）；本模型更宽、更深：
 
 | | nano | small |
 |---|---|---|
